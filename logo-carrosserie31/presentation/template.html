@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Centre Carrosserie 31</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE  occasion, premium et calme : un dossier d'atelier présenté au client
+   IDEA   le carnet de suivi d'un véhicule en carrosserie : étapes cochées, pièces, finitions
+   PICTURE le logo 08 en grand sur noir, puis la route de la feuille de route avec ses 11 étapes
+   COLOUR noir #0D0D0F et ivoire #EDE8DF en grands aplats, champagne #C8A96A pour l'avancement
+   TYPE   Jost 800 pour les titres, Jost 400/500 pour le texte
+   LAYOUT bandes pleine largeur alternant noir et ivoire ; tout suit l'ordre chronologique */
+:root{color-scheme:dark;--noir:#0D0D0F;--noir2:#17171A;--iv:#EDE8DF;--iv2:#F6F3EE;--ch:#C8A96A;--chd:#9C8150;--gr:#77726A;--gr2:#A8A296}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px;scroll-behavior:smooth}
+body{margin:0;background:var(--noir);color:var(--iv);font:16px/1.6 Jost,system-ui,sans-serif;overflow-x:clip}
+img,svg{max-width:100%;display:block}
+a{color:inherit}
+.band{padding:clamp(36px,5vw,80px) max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+.dark{background:var(--noir);color:var(--iv)}
+.dark2{background:var(--noir2);color:var(--iv)}
+.light{background:var(--iv);color:var(--noir)}
+.light2{background:var(--iv2);color:var(--noir)}
+h1,h2,h3{font-weight:800;letter-spacing:-.02em;line-height:1.05;margin:0;text-wrap:balance}
+h2{font-size:clamp(30px,4.4vw,48px)}
+h3{font-size:21px;font-weight:700;letter-spacing:-.01em;line-height:1.2}
+p{margin:0 0 12px;max-width:68ch}
+.lead{font-size:18px;color:var(--gr2)}
+.light .lead,.light2 .lead{color:#5d5850}
+.step{display:inline-flex;align-items:center;gap:10px;font-weight:600;color:var(--ch);margin-bottom:14px;font-size:15px}
+.step b{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--ch);color:var(--noir);font-size:14px}
+.light .step,.light2 .step{color:var(--chd)}
+.hero{padding-top:clamp(28px,4vw,56px)}
+.hero .top{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;color:var(--gr2);font-size:14px}
+.hero .logo{margin:clamp(36px,6vw,80px) auto clamp(28px,4vw,48px);width:min(860px,100%)}
+.hero .status{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:end}
+.hero h1{font-size:clamp(34px,5vw,52px)}
+.road{position:relative;margin-top:clamp(32px,5vw,56px);padding:26px 0 8px}
+.road .asph{position:absolute;left:0;right:0;top:40px;height:28px;background:#1d1d21;border-radius:14px}
+.road .mark{position:absolute;left:14px;right:14px;top:53px;height:2px;background:repeating-linear-gradient(90deg,#4a4842 0 18px,transparent 18px 32px)}
+.road .done{position:absolute;left:0;top:40px;height:28px;background:linear-gradient(90deg,#7d6639,var(--ch));border-radius:14px}
+.road ol{position:relative;list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(11,minmax(0,1fr))}
+.road li{display:flex;flex-direction:column;align-items:center;text-align:center;font-size:13px;line-height:1.3;color:var(--gr2)}
+.road li i{width:28px;height:28px;margin-top:14px;border-radius:50%;border:2px solid #4a4842;background:var(--noir);display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:700;color:var(--gr2)}
+.road li.ok i{background:var(--ch);border-color:var(--ch);color:var(--noir)}
+.road li.now i{border-color:var(--ch);color:var(--ch);box-shadow:0 0 0 5px rgba(200,169,106,.22)}
+.road li span{margin-top:12px;padding:0 3px}
+.road li.ok span,.road li.now span{color:var(--iv)}
+.nav{position:sticky;top:0;z-index:5;background:rgba(13,13,15,.94);backdrop-filter:blur(8px);border-bottom:1px solid #26262a}
+.nav .scroll{display:flex;gap:4px;overflow-x:auto;max-width:1240px;margin:0 auto;padding:8px max(5vw,16px);scrollbar-width:none}
+.nav a{flex:none;text-decoration:none;font-size:14px;font-weight:500;padding:10px 12px;border-radius:6px;color:var(--gr2);min-height:44px;display:flex;align-items:center}
+.nav a:hover,.nav a:focus-visible{color:var(--iv);background:#1d1d21;outline:none}
+.chip{display:inline-block;font-size:13px;font-weight:600;padding:3px 10px;border-radius:20px;white-space:nowrap}
+.c-ok{background:var(--ch);color:var(--noir)}
+.c-now{border:1.5px solid var(--chd);color:var(--chd)}
+.c-next{border:1.5px solid #b8b2a6;color:#6d685f}
+.plan{list-style:none;margin:28px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 48px}
+.plan li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;padding:18px 0;border-top:1px solid #d3cdc1}
+.plan .n{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:700;border:2px solid #b8b2a6;color:#6d685f}
+.plan .ok .n{background:var(--noir);border-color:var(--noir);color:var(--ch)}
+.plan .now .n{border-color:var(--chd);color:var(--chd)}
+.plan h3{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;font-size:19px}
+.plan p{margin:6px 0 0;color:#4d4943;font-size:15.5px}
+.grid{display:grid;gap:18px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.card{background:#fff;border-radius:10px;padding:22px}
+.dark .card,.dark2 .card{background:#1a1a1d}
+.card h3{margin-bottom:8px}
+.card ul{margin:0;padding-left:18px}
+.card li{margin:3px 0}
+.tl{display:grid;gap:22px;margin-top:32px}
+.tour{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(18px,3vw,36px);align-items:center;padding:20px;border-radius:12px;background:#151518}
+.tour img{border-radius:8px;width:100%;height:auto;background:#0b0b0d}
+.tour h3{margin:6px 0 10px}
+.tour .k{color:var(--ch);font-weight:600;font-size:14px}
+.tour p{color:#cfc9bd;font-size:15.5px}
+.verdict{display:block;margin-top:6px;font-size:14.5px;color:var(--gr2)}
+.verdict b{color:var(--iv);font-weight:600}
+.pistes{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;margin-top:24px}
+.piste{background:#151518;border-radius:10px;overflow:hidden}
+.piste img{width:100%;height:auto}
+.piste div{padding:12px 14px 14px;font-size:14.5px;line-height:1.45;color:#cfc9bd}
+.piste b{display:block;color:var(--iv);font-weight:600;font-size:15px;margin-bottom:2px}
+.piste.fin{outline:2px solid var(--ch)}
+.piste.fin b::after{content:" · finaliste";color:var(--ch)}
+.fins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:28px}
+.fin{border-radius:12px;padding:22px;background:#fff;display:flex;flex-direction:column;gap:14px}
+.fin .lg{background:var(--noir);border-radius:8px;padding:26px 20px;display:grid;place-items:center;min-height:150px}
+.fin.win{outline:3px solid var(--ch)}
+.fin p{font-size:15.5px;color:#4d4943;margin:0}
+.tile{border-radius:10px;display:grid;place-items:center;padding:clamp(22px,4vw,48px)}
+.tile.n{background:var(--noir)}
+.tile.i{background:var(--iv)}
+.tile.w{background:#fff}
+.cap{font-size:14px;color:var(--gr2);margin-top:8px}
+.light .cap,.light2 .cap{color:#6d685f}
+.sw{border-radius:10px;overflow:hidden;background:#fff;color:var(--noir)}
+.sw i{display:block;height:96px}
+.sw div{padding:12px 14px;font-size:14px;line-height:1.55}
+.sw b{font-size:16px}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.dont{position:relative;overflow:hidden}
+.dont::after{content:"";position:absolute;inset:0;background:linear-gradient(to top right,transparent calc(50% - 1.5px),#c0392b calc(50% - 1.5px),#c0392b calc(50% + 1.5px),transparent calc(50% + 1.5px))}
+.shot{border-radius:12px;overflow:hidden;background:#111}
+.shot img{width:100%;height:auto}
+details{margin-top:18px;border-top:1px solid #2a2a2e;padding-top:12px}
+summary{cursor:pointer;font-weight:600;color:var(--ch);min-height:44px;display:flex;align-items:center}
+.next{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:28px}
+.next .card{background:#1a1a1d}
+.next .card h3{display:flex;gap:10px;align-items:center}
+.next .card h3 b{display:grid;place-items:center;flex:none;width:30px;height:30px;border-radius:50%;border:2px solid #4a4842;font-size:13px;color:var(--gr2)}
+.next .card p{color:#cfc9bd;font-size:15.5px;margin:10px 0 0}
+.files{columns:2;column-gap:40px;padding-left:18px;margin:0}
+.files li{break-inside:avoid;margin:0 0 6px}
+.foot{font-size:14px;color:var(--gr2);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+@media(max-width:900px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.fins,.next{grid-template-columns:minmax(0,1fr)}.fins{max-width:560px}}
+@media(max-width:760px){.road ol{grid-template-columns:repeat(11,minmax(0,1fr))}.road li span{display:none}.hero .status{grid-template-columns:minmax(0,1fr)}.plan{grid-template-columns:minmax(0,1fr)}.tour{grid-template-columns:minmax(0,1fr)}.g3{grid-template-columns:minmax(0,1fr)}.files{columns:1}}
+@media(max-width:600px){.g2,.g4{grid-template-columns:minmax(0,1fr)}.road li i{width:22px;height:22px;font-size:11px}.road .asph,.road .done{top:38px;height:22px}.road .mark{top:48px}}
+@media(prefers-reduced-motion:no-preference){.road li.now i{animation:p 2.2s ease-in-out infinite}@keyframes p{50%{box-shadow:0 0 0 9px rgba(200,169,106,.08)}}}
+</style></head><body>
+
+<header class="band dark hero"><div class="in">
+  <div class="top"><span>Identité visuelle · document de travail</span><span>Atelier de carrosserie · Haute-Garonne</span></div>
+  <div class="logo">{{H_NOIR}}</div>
+  <div class="status">
+    <div><h1>Centre Carrosserie 31 : l'identité prend forme</h1></div>
+    <p class="lead" style="margin:0">Le logo est choisi : la piste 08, « Vitesse ». La charte, les fichiers et la papeterie sont prêts. Viennent ensuite l'atelier, les véhicules, puis la visibilité en ligne.</p>
+  </div>
+  <div class="road" aria-label="Avancement : 4 étapes terminées sur 11, la cinquième en cours">
+    <div class="asph"></div><div class="done" style="width:calc(100% / 11 * 4.5)"></div><div class="mark"></div>
+    <ol>{{ROAD}}</ol>
+  </div>
+</div></header>
+
+<nav class="nav"><div class="scroll">
+  <a href="#feuille-de-route">Feuille de route</a><a href="#brief">1 · Brief</a><a href="#exploration">2 · Exploration</a><a href="#choix">3 · Choix</a><a href="#charte">4 · Logo et charte</a><a href="#papeterie">5 · Papeterie</a><a href="#situation">Mises en situation</a><a href="#suite">6 à 11 · La suite</a>
+</div></nav>
+
+<section class="band light" id="feuille-de-route"><div class="in">
+  <h2>Feuille de route</h2>
+  <p class="lead" style="margin-top:14px">Onze étapes, de la page blanche jusqu'à la présence complète de l'atelier, en ville comme en ligne. Les quatre premières sont faites, la cinquième est en cours.</p>
+  <ol class="plan">{{PLAN}}</ol>
+</div></section>
+
+<section class="band light2" id="brief"><div class="in">
+  <div class="step"><b>1</b>Brief et positionnement</div>
+  <h2>Ce que le logo doit dire</h2>
+  <p class="lead" style="margin-top:14px">Un atelier technique, précis, moderne et haut de gamme, capable de parler aussi bien à un particulier qu'à un expert d'assurance ou à un gestionnaire de flotte.</p>
+  <div class="grid g3" style="margin-top:26px">
+    <div class="card"><h3>Clientèle</h3><ul><li>Particuliers</li><li>Assurances et experts</li><li>Passionnés et véhicules de prestige</li><li>Professionnels et flottes</li><li>Remise en état fin de LOA et LLD</li></ul></div>
+    <div class="card"><h3>Ressenti recherché</h3><ul><li>Technique et précis</li><li>Moderne et premium</li><li>Typographie forte</li><li>Univers de l'outillage et de la finition</li></ul></div>
+    <div class="card"><h3>À éviter</h3><ul><li>Dessins de voiture</li><li>Le 31 trop dominant</li><li>Un logo trop simple ou trop plat</li><li>Le jaune et noir « chantier »</li><li>Tout ce qui est illisible</li></ul></div>
+  </div>
+  <div class="grid g2" style="margin-top:18px">
+    <div class="card"><h3>Supports à couvrir</h3><p style="margin:0">Enseigne et façade, véhicules, site web et réseaux, papeterie, signature e-mail, vêtements d'atelier.</p></div>
+    <div class="card"><h3>Palette retenue</h3><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:4px">{{MINI_SW}}</div></div>
+  </div>
+</div></section>
+
+<section class="band dark" id="exploration"><div class="in">
+  <div class="step"><b>2</b>Exploration créative</div>
+  <h2>Quatorze tours pour trouver la bonne direction</h2>
+  <p class="lead" style="margin-top:14px">Chaque tour a été montré, commenté, puis gardé ou écarté. Les voici dans l'ordre, avec ce que chacun nous a appris.</p>
+  <div class="tl">{{TOURS}}</div>
+  <h3 style="margin-top:56px;font-size:26px" id="tour-15">Tour 15 · 26 versions inspirées de vos références, version métier</h3>
+  <p style="margin-top:10px;color:#cfc9bd">À partir des 26 logos que vous aimiez, chaque version reprend leur construction et y ajoute un élément du métier : jante, écrou, nuancier, pistolet de peinture, plaque, marteau de débosselage. Les trois finalistes sont entourés.</p>
+  <div class="pistes">{{PISTES}}</div>
+</div></section>
+
+<section class="band light" id="choix"><div class="in">
+  <div class="step"><b>3</b>Choix et affinage</div>
+  <h2>Trois finalistes, un logo retenu</h2>
+  <p class="lead" style="margin-top:14px">Les pistes 08, 14 et 16 ont été redessinées au détail près, avec le 31 rendu lisible, puis testées en situation. La 08 a été retenue pour le kit complet.</p>
+  <div class="fins">{{FINS}}</div>
+  <details><summary>Voir les mises en situation des pistes 14 et 16</summary>
+    <div class="grid" style="margin-top:12px"><div class="shot"><img src="img/mockups-14.webp" alt="Piste 14 en situation" loading="lazy" width="1800" height="943"></div><div class="shot"><img src="img/mockups-16.webp" alt="Piste 16 en situation" loading="lazy" width="1800" height="943"></div></div>
+  </details>
+</div></section>
+
+<section class="band dark" id="charte"><div class="in">
+  <div class="step"><b>4</b>Logo et charte graphique</div>
+  <h2>Piste 08 · « Vitesse »</h2>
+  <p class="lead" style="margin-top:14px">Un mot dense, incliné vers l'avant comme une carrosserie lancée. Trois lignes de vitesse le précèdent, le point final est un éclat de peinture champagne, et le 31 signe le département.</p>
+  <h3 style="margin:36px 0 14px">Les quatre versions</h3>
+  <div class="grid g2"><div><div class="tile n" style="border:1px solid #2a2a2e">{{H_NOIR_T}}</div><div class="cap">Horizontale, version principale</div></div><div><div class="tile i">{{H_IV_T}}</div><div class="cap">Horizontale sur fond clair</div></div></div>
+  <div class="grid g3" style="margin-top:18px">
+    <div><div class="tile n" style="border:1px solid #2a2a2e;height:220px">{{V_NOIR}}</div><div class="cap">Verticale : enseigne carrée, réseaux, dos de tee-shirt</div></div>
+    <div><div class="tile i" style="height:220px">{{M_IV}}</div><div class="cap">Mot seul, quand la hauteur manque</div></div>
+    <div><div class="tile n" style="border:1px solid #2a2a2e;height:220px"><div style="width:42%">{{S_NOIR}}</div></div><div class="cap">Symbole : icône, favicon, broderie, tampon</div></div>
+  </div>
+  <h3 style="margin:40px 0 14px">Une seule couleur</h3>
+  <div class="grid g3"><div class="tile w">{{MONO_N}}</div><div class="tile n" style="border:1px solid #2a2a2e">{{MONO_B}}</div><div class="tile n" style="border:1px solid #2a2a2e">{{MONO_C}}</div></div>
+  <div class="cap">Noir pour le tampon et la gravure, blanc pour l'adhésif sur carrosserie sombre, champagne pour la dorure et la broderie fil or.</div>
+  <h3 style="margin:40px 0 14px">Couleurs</h3>
+  <div class="grid g4">{{SW}}</div>
+  <div class="cap">Valeurs CMJN indicatives, à valider sur épreuve (BAT) avec l'imprimeur.</div>
+  <div class="grid g2" style="margin-top:40px;align-items:start">
+    <div><h3 style="margin-bottom:14px">Zone de protection et tailles minimales</h3>
+      <div class="tile i"><div style="outline:2px dashed var(--ch);padding:clamp(14px,3vw,30px);width:88%">{{H_IV_T}}</div></div>
+      <p style="margin-top:14px;color:#cfc9bd">Autour du logo, un espace vide au moins égal à la hauteur du « x » de carrosserie. Tailles minimales : horizontale <span class="num">120 px</span> ou <span class="num">30 mm</span>, verticale <span class="num">80 px</span> ou <span class="num">22 mm</span>, symbole <span class="num">24 px</span> ou <span class="num">8 mm</span>. En dessous, une coupe simplifiée prend le relais.</p>
+      <div style="display:flex;gap:16px;align-items:flex-end;margin-top:8px"><div style="width:64px">{{FAV}}</div><div style="width:32px">{{FAV}}</div><div style="width:16px">{{FAV}}</div><span class="cap" style="margin:0">Coupe petite taille, jusqu'au favicon 16 px</span></div>
+    </div>
+    <div><h3 style="margin-bottom:14px">Typographie</h3>
+      <div class="card"><div style="font-size:40px;font-weight:700;line-height:1.1">Jost</div><p style="margin:8px 0 0;color:#cfc9bd">Police libre et gratuite. Titres en 600 ou 700, textes en 400 ou 500. Le mot « carrosserie » du logo est dessiné : il ne se retape jamais au clavier.</p>
+      <div style="margin-top:14px;font-size:22px;font-weight:600">Aa Bb Cc 0123456789</div><div style="font-size:16px;color:#cfc9bd">Tôlerie, peinture, débosselage, remise en état.</div></div>
+      <h3 style="margin:26px 0 14px">À ne pas faire</h3>
+      <div class="grid g2">
+        <div><div class="tile n dont" style="border:1px solid #2a2a2e;height:96px;padding:12px"><div style="width:80%;transform:scale(1.2,.6)">{{H_NOIR_T}}</div></div><div class="cap">Déformer</div></div>
+        <div><div class="tile n dont" style="border:1px solid #2a2a2e;height:96px;padding:12px"><div style="width:80%;filter:hue-rotate(160deg) saturate(3)">{{H_NOIR_T}}</div></div><div class="cap">Changer les couleurs</div></div>
+        <div><div class="tile n dont" style="border:1px solid #2a2a2e;height:96px;padding:12px"><div style="width:72%;transform:rotate(-12deg)">{{H_NOIR_T}}</div></div><div class="cap">Pivoter</div></div>
+        <div><div class="tile dont" style="height:96px;padding:12px;background:repeating-linear-gradient(45deg,#c9b48a 0 12px,#8a7a5a 12px 24px)"><div style="width:80%">{{H_NOIR_T}}</div></div><div class="cap">Poser sur un fond chargé</div></div>
+      </div>
+    </div>
+  </div>
+  <h3 style="margin:44px 0 12px">Le kit livré</h3>
+  <ul class="files" style="color:#cfc9bd">
+    <li>Fichiers de référence SVG : 4 versions, sur noir, sur ivoire et transparentes</li>
+    <li>Versions une couleur : noir, blanc, champagne</li>
+    <li>PNG haute définition, fond transparent</li>
+    <li>Coupe petite taille du symbole</li>
+    <li>Favicon, icône Apple, icônes 192 et 512 px, manifeste web</li>
+    <li>Charte d'utilisation en PDF</li>
+    <li>Fiche « quel fichier pour quel prestataire »</li>
+    <li>Carte de visite et papier à en-tête prêts à imprimer</li>
+  </ul>
+</div></section>
+
+<section class="band light" id="papeterie"><div class="in">
+  <div class="step"><b>5</b>Papeterie</div>
+  <h2>Carte de visite et papier à en-tête</h2>
+  <p class="lead" style="margin-top:14px">Fichiers prêts pour l'imprimeur. Il reste à y mettre les vraies coordonnées, puis à valider une épreuve.</p>
+  <div class="grid" style="grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:24px;margin-top:26px;align-items:start" id="pap">
+    <div><div class="shot" style="background:#2a2a2c"><img src="img/carte.webp" alt="Carte de visite, recto noir et verso ivoire" loading="lazy" width="1800" height="702"></div>
+      <p class="cap" style="margin-top:10px">85 × 55 mm, recto noir, verso ivoire, 3 mm de fond perdu. Repères : rouge pour la coupe, bleu pour la zone de sécurité. Conseil : papier 350 à 400 g, pelliculage mat ou soft-touch, dorure champagne en option.</p></div>
+    <div><div class="shot" style="background:#fff;box-shadow:0 10px 30px rgba(0,0,0,.12)"><img src="img/entete.webp" alt="Papier à en-tête A4 avec une lettre d'exemple" loading="lazy" width="1000" height="1414"></div>
+      <p class="cap" style="margin-top:10px">A4, en PDF vierge et en modèle Word modifiable. Le bloc destinataire est placé pour une enveloppe à fenêtre.</p></div>
+  </div>
+  <p class="cap" style="margin-top:14px">Nom, téléphones, adresse et mentions légales sur ces exemples sont fictifs.</p>
+</div></section>
+
+<section class="band dark" id="situation"><div class="in">
+  <h2>Le logo 08 en situation</h2>
+  <p class="lead" style="margin-top:14px">Un premier aperçu de ce que donneront les étapes suivantes : la façade, les cartes, l'utilitaire, les tenues, l'icône et le site.</p>
+  <div class="shot" style="margin-top:26px"><img src="img/mockups-08.webp" alt="Logo 08 sur enseigne, cartes de visite, utilitaire, tee-shirt, icône d'application et site web" loading="lazy" width="1800" height="943"></div>
+</div></section>
+
+<section class="band dark2" id="suite"><div class="in">
+  <h2>La suite : de l'atelier jusqu'en ligne</h2>
+  <p class="lead" style="margin-top:14px">Les six dernières étapes s'appuient toutes sur le kit déjà prêt. Elles se feront dans cet ordre, chacune validée avant de passer à la suivante.</p>
+  <div class="next">{{NEXT}}</div>
+</div></section>
+
+<footer class="band dark" style="padding-block:28px"><div class="in foot"><span>Centre Carrosserie 31 · identité visuelle, document de travail</span><span>Les dates seront fixées étape par étape</span></div></footer>
+</body></html>
