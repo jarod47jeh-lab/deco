@@ -55,6 +55,14 @@ p{margin:0 0 12px;max-width:68ch}
 .c-ok{background:var(--ch);color:var(--noir)}
 .c-now{border:1.5px solid var(--chd);color:var(--chd)}
 .c-next{border:1.5px solid #b8b2a6;color:#6d685f}
+.c-ex{border:1.5px dashed var(--chd);color:var(--chd)}
+.road li.ex i{border:1.5px dashed var(--ch);color:var(--ch)}
+.road li.ex span{color:var(--gr2)}
+.mot{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:start}
+.mot ol{margin:0;padding:0;list-style:none;display:grid;gap:12px}
+.mot li{background:#fff;border-radius:12px;padding:16px 18px;border-left:3px solid var(--ch);font-size:16px;line-height:1.5}
+.mot li b{display:block;margin-bottom:2px}
+@media(max-width:760px){.mot{grid-template-columns:minmax(0,1fr)}}
 .plan{list-style:none;margin:28px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 48px}
 .plan li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;padding:18px 0;border-top:1px solid #d3cdc1}
 .plan .n{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:700;border:2px solid #b8b2a6;color:#6d685f}
@@ -108,46 +116,60 @@ p{margin:0 0 12px;max-width:68ch}
 .shot img{width:100%;height:auto}
 details{margin-top:18px;border-top:1px solid #2a2a2e;padding-top:12px}
 summary{cursor:pointer;font-weight:600;color:var(--ch);min-height:44px;display:flex;align-items:center}
-.next{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:28px}
-.next .card{background:#1a1a1d}
-.next .card h3{display:flex;gap:10px;align-items:center}
-.next .card h3 b{display:grid;place-items:center;flex:none;width:30px;height:30px;border-radius:50%;border:2px solid #4a4842;font-size:13px;color:var(--gr2)}
-.next .card p{color:#cfc9bd;font-size:15.5px;margin:10px 0 0}
+.suite-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:28px}
+.suite-grid .card{background:#1a1a1d}
+.suite-grid .card h3{display:flex;gap:10px;align-items:center}
+.suite-grid .card h3 b{display:grid;place-items:center;flex:none;width:30px;height:30px;border-radius:50%;border:2px solid #4a4842;font-size:13px;color:var(--gr2)}
+.suite-grid .card p{color:#cfc9bd;font-size:15.5px;margin:10px 0 0}
 .files{columns:2;column-gap:40px;padding-left:18px;margin:0}
 .files li{break-inside:avoid;margin:0 0 6px}
 .foot{font-size:14px;color:var(--gr2);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
-@media(max-width:900px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.fins,.next{grid-template-columns:minmax(0,1fr)}.fins{max-width:560px}}
+@media(max-width:900px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.fins,.suite-grid{grid-template-columns:minmax(0,1fr)}.fins{max-width:560px}}
 @media(max-width:760px){.road ol{grid-template-columns:repeat(11,minmax(0,1fr))}.road li span{display:none}.hero .status{grid-template-columns:minmax(0,1fr)}.plan{grid-template-columns:minmax(0,1fr)}.tour{grid-template-columns:minmax(0,1fr)}.g3{grid-template-columns:minmax(0,1fr)}.files{columns:1}}
 @media(max-width:600px){.g2,.g4{grid-template-columns:minmax(0,1fr)}.road li i{width:22px;height:22px;font-size:11px}.road .asph,.road .done{top:38px;height:22px}.road .mark{top:48px}}
 @media(prefers-reduced-motion:no-preference){.road li.now i{animation:p 2.2s ease-in-out infinite}@keyframes p{50%{box-shadow:0 0 0 9px rgba(200,169,106,.08)}}}
 </style></head><body>
 
 <header class="band dark hero"><div class="in">
-  <div class="top"><span>Identité visuelle · document de travail</span><span>Atelier de carrosserie · Haute-Garonne</span></div>
+  <div class="top"><span>Identité visuelle · document de travail pour Khaled</span><span>Atelier de carrosserie · Haute-Garonne</span></div>
   <div class="logo">{{H_NOIR}}</div>
   <div class="status">
-    <div><h1>Centre Carrosserie 31 : l'identité prend forme</h1></div>
-    <p class="lead" style="margin:0">Le logo est choisi : la piste 08, « Vitesse ». La charte, les fichiers et la papeterie sont prêts. Viennent ensuite l'atelier, les véhicules, puis la visibilité en ligne.</p>
+    <div><h1>Centre Carrosserie 31 : on pose les bases</h1></div>
+    <p class="lead" style="margin:0">Khaled, voici où on en est. Beaucoup de pistes explorées, trois finalistes, et un exemple poussé jusqu'au bout avec la 08 pour que tu voies ce que ça donne en vrai. Rien n'est figé : c'est toi qui oriente la suite.</p>
   </div>
-  <div class="road" aria-label="Avancement : 4 étapes terminées sur 11, la cinquième en cours">
-    <div class="asph"></div><div class="done" style="width:calc(100% / 11 * 4.5)"></div><div class="mark"></div>
+  <div class="road" aria-label="Avancement : 2 étapes terminées sur 11, la troisième en cours avec toi">
+    <div class="asph"></div><div class="done" style="width:calc(100% / 11 * 2.5)"></div><div class="mark"></div>
     <ol>{{ROAD}}</ol>
   </div>
 </div></header>
 
 <nav class="nav"><div class="scroll">
-  <a href="#feuille-de-route">Feuille de route</a><a href="#brief">1 · Brief</a><a href="#exploration">2 · Exploration</a><a href="#choix">3 · Choix</a><a href="#charte">4 · Logo et charte</a><a href="#papeterie">5 · Papeterie</a><a href="#situation">Mises en situation</a><a href="#suite">6 à 11 · La suite</a>
+  <a href="#pour-toi">Pour toi</a><a href="#feuille-de-route">Feuille de route</a><a href="#brief">1 · Brief</a><a href="#exploration">2 · Exploration</a><a href="#choix">3 · Choix</a><a href="#charte">4 · Logo et charte</a><a href="#papeterie">5 · Papeterie</a><a href="#situation">Mises en situation</a><a href="#suite">6 à 11 · La suite</a>
 </div></nav>
 
-<section class="band light" id="feuille-de-route"><div class="in">
+<section class="band light" id="pour-toi"><div class="in mot">
+  <div>
+    <h2>Ce n'est que le début</h2>
+    <p class="lead" style="margin-top:14px">Tout ce que tu vas voir ici est une base de travail, pas un choix définitif. L'idée, c'est que tu me guides : c'est toi qui connais ton métier, tes clients et ce que tu veux qu'on ressente en voyant ton nom.</p>
+    <p class="lead" style="margin-top:14px">La piste 08 est déclinée en entier, de la charte aux cartes de visite, uniquement pour te montrer jusqu'où on peut aller. On peut faire la même chose avec n'importe quelle autre piste.</p>
+  </div>
+  <ol>
+    <li><b>Ce qui te frappe</b>Les logos qui t'accrochent l'œil tout de suite, même sans savoir pourquoi.</li>
+    <li><b>Ce qui te ressemble</b>Ceux qui reflètent vraiment ton atelier, ton travail et ta clientèle.</li>
+    <li><b>Ce qui ne colle pas</b>Ce qui te gêne ou ne te parle pas : c'est aussi utile pour avancer.</li>
+    <li><b>Un numéro suffit</b>Chaque piste a un numéro : donne-moi juste ceux que tu gardes et un mot sur chacun.</li>
+  </ol>
+</div></section>
+
+<section class="band light" id="feuille-de-route" style="padding-top:0"><div class="in">
   <h2>Feuille de route</h2>
-  <p class="lead" style="margin-top:14px">Onze étapes, de la page blanche jusqu'à la présence complète de l'atelier, en ville comme en ligne. Les quatre premières sont faites, la cinquième est en cours.</p>
+  <p class="lead" style="margin-top:14px">Onze étapes, de la page blanche jusqu'à la présence complète de ton atelier, en ville comme en ligne. Les deux premières sont faites. La troisième, le choix, se fait avec toi. Le logo, la charte et la papeterie existent déjà en exemple sur la 08 ; on les refera sur la piste que tu choisis.</p>
   <ol class="plan">{{PLAN}}</ol>
 </div></section>
 
 <section class="band light2" id="brief"><div class="in">
   <div class="step"><b>1</b>Brief et positionnement</div>
-  <h2>Ce que le logo doit dire</h2>
+  <h2>Ce que ton logo doit dire</h2>
   <p class="lead" style="margin-top:14px">Un atelier technique, précis, moderne et haut de gamme, capable de parler aussi bien à un particulier qu'à un expert d'assurance ou à un gestionnaire de flotte.</p>
   <div class="grid g3" style="margin-top:26px">
     <div class="card"><h3>Clientèle</h3><ul><li>Particuliers</li><li>Assurances et experts</li><li>Passionnés et véhicules de prestige</li><li>Professionnels et flottes</li><li>Remise en état fin de LOA et LLD</li></ul></div>
@@ -163,17 +185,17 @@ summary{cursor:pointer;font-weight:600;color:var(--ch);min-height:44px;display:f
 <section class="band dark" id="exploration"><div class="in">
   <div class="step"><b>2</b>Exploration créative</div>
   <h2>Quatorze tours pour trouver la bonne direction</h2>
-  <p class="lead" style="margin-top:14px">Chaque tour a été montré, commenté, puis gardé ou écarté. Les voici dans l'ordre, avec ce que chacun nous a appris.</p>
+  <p class="lead" style="margin-top:14px">Chaque tour a été montré, commenté, puis gardé ou écarté. Les voici dans l'ordre, avec ce que chacun nous a appris. Si une piste écartée te plaît, dis-le : rien n'est jeté.</p>
   <div class="tl">{{TOURS}}</div>
-  <h3 style="margin-top:56px;font-size:26px" id="tour-15">Tour 15 · 26 versions inspirées de vos références, version métier</h3>
-  <p style="margin-top:10px;color:#cfc9bd">À partir des 26 logos que vous aimiez, chaque version reprend leur construction et y ajoute un élément du métier : jante, écrou, nuancier, pistolet de peinture, plaque, marteau de débosselage. Les trois finalistes sont entourés.</p>
+  <h3 style="margin-top:56px;font-size:26px" id="tour-15">Tour 15 · 26 versions inspirées de nos références, version métier</h3>
+  <p style="margin-top:10px;color:#cfc9bd">À partir de 26 logos de référence, chaque version reprend leur construction et y ajoute un élément du métier : jante, écrou, nuancier, pistolet de peinture, plaque, marteau de débosselage. Les trois finalistes sont entourés. Note les numéros qui te parlent.</p>
   <div class="pistes">{{PISTES}}</div>
 </div></section>
 
 <section class="band light" id="choix"><div class="in">
   <div class="step"><b>3</b>Choix et affinage</div>
-  <h2>Trois finalistes, un logo retenu</h2>
-  <p class="lead" style="margin-top:14px">Les pistes 08, 14 et 16 ont été redessinées au détail près, avec le 31 rendu lisible, puis testées en situation. La 08 a été retenue pour le kit complet.</p>
+  <h2>Trois finalistes, à toi de trancher</h2>
+  <p class="lead" style="margin-top:14px">Les pistes 08, 14 et 16 ont été redessinées au détail près, avec le 31 rendu lisible, puis testées en situation. La 08 a servi d'exemple pour le kit complet, mais le choix final te revient, entre ces trois ou parmi les 26.</p>
   <div class="fins">{{FINS}}</div>
   <details><summary>Voir les mises en situation des pistes 14 et 16</summary>
     <div class="grid" style="margin-top:12px"><div class="shot"><img src="img/mockups-14.webp" alt="Piste 14 en situation" loading="lazy" width="1800" height="943"></div><div class="shot"><img src="img/mockups-16.webp" alt="Piste 16 en situation" loading="lazy" width="1800" height="943"></div></div>
@@ -182,8 +204,8 @@ summary{cursor:pointer;font-weight:600;color:var(--ch);min-height:44px;display:f
 
 <section class="band dark" id="charte"><div class="in">
   <div class="step"><b>4</b>Logo et charte graphique</div>
-  <h2>Piste 08 · « Vitesse »</h2>
-  <p class="lead" style="margin-top:14px">Un mot dense, incliné vers l'avant comme une carrosserie lancée. Trois lignes de vitesse le précèdent, le point final est un éclat de peinture champagne, et le 31 signe le département.</p>
+  <h2>Exemple complet : piste 08 · « Vitesse »</h2>
+  <p class="lead" style="margin-top:14px">Un mot dense, incliné vers l'avant comme une carrosserie lancée. Trois lignes de vitesse le précèdent, le point final est un éclat de peinture champagne, et le 31 signe le département. Voilà tout ce qu'on prépare une fois le logo choisi.</p>
   <h3 style="margin:36px 0 14px">Les quatre versions</h3>
   <div class="grid g2"><div><div class="tile n" style="border:1px solid #2a2a2e">{{H_NOIR_T}}</div><div class="cap">Horizontale, version principale</div></div><div><div class="tile i">{{H_IV_T}}</div><div class="cap">Horizontale sur fond clair</div></div></div>
   <div class="grid g3" style="margin-top:18px">
@@ -231,7 +253,7 @@ summary{cursor:pointer;font-weight:600;color:var(--ch);min-height:44px;display:f
 <section class="band light" id="papeterie"><div class="in">
   <div class="step"><b>5</b>Papeterie</div>
   <h2>Carte de visite et papier à en-tête</h2>
-  <p class="lead" style="margin-top:14px">Fichiers prêts pour l'imprimeur. Il reste à y mettre les vraies coordonnées, puis à valider une épreuve.</p>
+  <p class="lead" style="margin-top:14px">Toujours sur l'exemple 08 : des fichiers prêts pour l'imprimeur, pour que tu voies le rendu. Ils seront refaits avec ton logo définitif et tes vraies coordonnées.</p>
   <div class="grid" style="grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:24px;margin-top:26px;align-items:start" id="pap">
     <div><div class="shot" style="background:#2a2a2c"><img src="img/carte.webp" alt="Carte de visite, recto noir et verso ivoire" loading="lazy" width="1800" height="702"></div>
       <p class="cap" style="margin-top:10px">85 × 55 mm, recto noir, verso ivoire, 3 mm de fond perdu. Repères : rouge pour la coupe, bleu pour la zone de sécurité. Conseil : papier 350 à 400 g, pelliculage mat ou soft-touch, dorure champagne en option.</p></div>
@@ -242,16 +264,16 @@ summary{cursor:pointer;font-weight:600;color:var(--ch);min-height:44px;display:f
 </div></section>
 
 <section class="band dark" id="situation"><div class="in">
-  <h2>Le logo 08 en situation</h2>
-  <p class="lead" style="margin-top:14px">Un premier aperçu de ce que donneront les étapes suivantes : la façade, les cartes, l'utilitaire, les tenues, l'icône et le site.</p>
+  <h2>L'exemple 08 en situation</h2>
+  <p class="lead" style="margin-top:14px">Pour te projeter : la façade, les cartes, l'utilitaire, les tenues, l'icône et le site. Dis-moi si tu t'y vois.</p>
   <div class="shot" style="margin-top:26px"><img src="img/mockups-08.webp" alt="Logo 08 sur enseigne, cartes de visite, utilitaire, tee-shirt, icône d'application et site web" loading="lazy" width="1800" height="943"></div>
 </div></section>
 
 <section class="band dark2" id="suite"><div class="in">
   <h2>La suite : de l'atelier jusqu'en ligne</h2>
-  <p class="lead" style="margin-top:14px">Les six dernières étapes s'appuient toutes sur le kit déjà prêt. Elles se feront dans cet ordre, chacune validée avant de passer à la suivante.</p>
-  <div class="next">{{NEXT}}</div>
+  <p class="lead" style="margin-top:14px">Une fois ton logo choisi, ces six étapes suivront dans cet ordre, chacune validée avec toi avant de passer à la suivante.</p>
+  <div class="suite-grid">{{NEXT}}</div>
 </div></section>
 
-<footer class="band dark" style="padding-block:28px"><div class="in foot"><span>Centre Carrosserie 31 · identité visuelle, document de travail</span><span>Les dates seront fixées étape par étape</span></div></footer>
+<footer class="band dark" style="padding-block:28px"><div class="in foot"><span>Centre Carrosserie 31 · identité visuelle, document de travail</span><span>Les dates, on les fixera ensemble, étape par étape</span></div></footer>
 </body></html>
