@@ -33,3 +33,10 @@ Envoyer les SVG du dossier `masters/` ou `monochrome/`. Si un format PDF ou EPS 
 - `carte-de-visite-apercu.png` : aperçu avec repères (rouge = coupe, bleu = zone de sécurité).
 - Coordonnées provisoires (nom, téléphones, e-mail, adresse, site) : à remplacer avant impression.
 - Conseil papier : 350 à 400 g, pelliculage mat ou soft-touch ; en option, dorure à chaud champagne sur le logo du recto.
+
+## Papier à en-tête (A4)
+- `papier-en-tete-impression.pdf` : page vierge, à faire imprimer ou à imprimer au bureau (aucun élément à fond perdu, donc compatible avec une imprimante classique).
+- `papier-en-tete-exemple.pdf` et `papier-en-tete-apercu.png` : exemple avec une lettre type.
+- `papier-en-tete-modele.docx` : modèle Word / LibreOffice, en-tête et pied de page déjà en place, texte modifiable. Le bloc destinataire est placé pour une enveloppe à fenêtre (DL, fenêtre à droite).
+- Installer la police Jost (gratuite, Google Fonts) sur l'ordinateur pour que le modèle Word s'affiche comme prévu.
+- Coordonnées et mentions légales (adresse, SIRET, RCS, TVA, capital) provisoires : à remplacer.
