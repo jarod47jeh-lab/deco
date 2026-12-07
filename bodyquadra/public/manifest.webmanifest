@@ -1,0 +1,10 @@
+{
+  "name": "BodyQuadra",
+  "short_name": "BodyQuadra",
+  "lang": "fr",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0a111a",
+  "theme_color": "#0e1b2c",
+  "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}
