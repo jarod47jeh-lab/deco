@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Tirer les vers du nez - version simple</title>
+<style>
+body{font-family:system-ui,sans-serif;margin:24px;background:#fafafa;color:#222}
+h1{font-size:22px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.card{background:#fff;border:1px solid #ddd;border-radius:10px;padding:12px}
+.card h2{font-size:16px;margin:0 0 4px}.card p{margin:0 0 8px;font-size:14px;color:#555}
+svg{width:100%;height:auto;background:#fff}
+</style></head><body>
+<h1>« Tirer les vers du nez » : version simple en 4 étapes</h1>
+<p>Un nez, un ver, une main. En orange : ce qu'on ajoute à chaque étape.</p>
+<div class="grid" id="g"></div>
+<script>
+const L=[
+`<path d="M120 20 C130 110 175 165 205 185 C225 198 222 222 195 220 C182 232 160 228 156 212 C140 214 125 205 118 195"/>`,
+`<ellipse cx="185" cy="210" rx="9" ry="5" class="f"/>
+ <path d="M188 210 C215 245 240 165 268 198 C282 214 295 200 310 193" stroke-width="15"/>
+ <path d="M188 210 C215 245 240 165 268 198 C282 214 295 200 310 193" class="w" stroke-width="10"/>`,
+`<rect x="330" y="165" width="55" height="62" rx="22" class="h"/>
+ <path d="M335 182 L312 188" stroke-width="16"/><path d="M335 182 L312 188" class="hw" stroke-width="11"/>
+ <path d="M338 212 L314 200" stroke-width="16"/><path d="M338 212 L314 200" class="hw" stroke-width="11"/>
+ <rect x="383" y="158" width="17" height="76" rx="3"/>`,
+`<circle cx="224" cy="202" r="1.8" class="f"/><circle cx="231" cy="202" r="1.8" class="f"/>
+ <path d="M224 208 Q228 210 232 206" stroke-width="2"/>
+ <path d="M250 165 Q244 176 250 179 Q256 176 250 165 Z" stroke-width="2"/>
+ <path d="M300 150 L292 140"/><path d="M315 145 L314 133"/><path d="M285 160 L274 155"/>`
+];
+const T=[["1. Le nez","Un grand nez vu de côté : une longue courbe qui descend, un bout rond, une petite aile en dessous."],
+["2. Le ver","Une narine sous le bout du nez, puis un tube ondulé qui en sort vers la droite."],
+["3. La main","Une paume ronde, deux doigts en boudin qui pincent le bout du ver, une manche."],
+["4. Les détails","Des yeux et un sourire gêné sur le ver, une goutte de sueur, des traits de mouvement. Puis on colorie."]];
+const g=document.getElementById('g');
+T.forEach((t,i)=>{let s='';for(let k=0;k<=i;k++){const c=k===i?'#e8590c':'#222';
+ s+=`<g stroke="${c}" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="--c:${c}">${L[k]}</g>`;}
+ g.insertAdjacentHTML('beforeend',`<div class="card"><h2>${t[0]}</h2><p>${t[1]}</p><svg viewBox="100 10 305 240">${s}</svg></div>`);});
+</script>
+<style>.f{fill:var(--c);stroke:none}.w{stroke:#f7a1b5}.h{fill:#fff}.hw{stroke:#fff}</style>
+</body></html>
