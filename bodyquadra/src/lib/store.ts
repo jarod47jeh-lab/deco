@@ -19,7 +19,12 @@ export interface Analysis {
   conseils: string[]
   limites: string
 }
-export interface Checkin { id: string; t: number; kg: number; photos: Partial<Record<Pose, string>>; a?: Analysis }
+export interface Measures { taille?: number; hanches?: number; poitrine?: number; bras?: number; cuisse?: number }
+/** sh, hip : inclinaison en degrés ; ratio : largeur épaules / bassin ; head, round : avancée de la tête et des épaules rapportée au buste. */
+export interface Scan { sh?: number; hip?: number; ratio?: number; head?: number; round?: number; miss?: string[] }
+export interface Checkin { id: string; t: number; kg: number; photos: Partial<Record<Pose, string>>; m?: Measures; s?: Scan; a?: Analysis }
+/** Journal nutrition d'un jour : verres d'eau, protéines (g), habitudes cochées. */
+export interface Day { w: number; p: number; h: string[] }
 export interface SessionLog { t: number; s: SessionId; l: number; d: number; f: Feel | ''; ex: string[] }
 
 export interface Profile {
@@ -49,6 +54,8 @@ export interface Profile {
   focus: Group[]
   coach: string[]
   checkins: Checkin[]
+  // nutrition (clé : AAAA-MM-JJ)
+  days?: Record<string, Day>
 }
 
 export type NewProfile = Pick<Profile, 'name' | 'sex' | 'age' | 'h' | 'kg' | 'goal' | 'experience' | 'freq' | 'duration' | 'gear' | 'zones' | 'limits' | 'moment' | 'likes'>

@@ -20,6 +20,7 @@ export const Icon = {
   back: path('M15 5l-7 7 7 7'),
   flame: path('M12 3c1 4 5 5 5 10a5 5 0 01-10 0c0-3 2-4 2-7 2 1 3 3 3 5 1-2 1-5 0-8z'),
   check: path('M5 12l5 5L19 7'),
+  food: path('M7 3v8M5 3v5a2 2 0 004 0V3M7 11v10M17 3c-2 1-3 4-3 7h3v11'),
   replay: path('M4 12a8 8 0 108-8M4 4v5h5'),
 }
 

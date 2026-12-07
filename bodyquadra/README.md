@@ -9,27 +9,24 @@ Application web responsive d'entraînement à la maison, issue de l'artefact « 
 - Niveau automatique (1 à 4) ajusté selon la régularité et le ressenti après chaque séance.
 - Lecteur de séance : minuteur, phases (échauffement, effort, repos, étirements), animation de posture, signaux sonores, écran maintenu allumé, raccourcis clavier.
 - Bibliothèque de 35 exercices avec consignes et erreurs à éviter.
-- Bilan photo (face, profil, dos) analysé par Claude : zones à développer, posture, évolution par rapport au bilan précédent. Photos stockées uniquement sur l'appareil.
+- Bilan photo (face, profil, dos) et mensurations, analysés sur l'appareil (MediaPipe Pose, gratuit, hors ligne) : posture (épaules, bassin, tête), proportions, tour de taille / taille, équilibre de l'entraînement, évolution. Les zones prioritaires qui en ressortent ajustent les séances. Aucune photo n'est envoyée.
+- Nutrition simple : repères protéines et eau selon l'objectif et le poids, suivi du jour (verres d'eau, protéines par portions courantes, 5 habitudes), assiette type et idées de journée.
 - Suivi : séances par semaine, zones travaillées, courbe de poids, historique.
 - Export et import des données (JSON). Installable sur mobile (PWA).
 
-La nutrition n'est pas incluse : elle sera repensée.
+Aucun service payant : pas de clé API, pas de serveur. Les données restent dans le navigateur (export / import JSON pour changer d'appareil).
 
 ## Développement
 
 ```bash
 npm install
-cp .env.example .env   # renseigner ANTHROPIC_API_KEY pour l'analyse photo
 npm run dev
 ```
-
-Sans clé, tout fonctionne sauf l'analyse photo (le bilan peut être enregistré sans analyse).
 
 ## Déploiement (Vercel)
 
 1. Importer le dépôt dans Vercel (framework : Vite).
-2. Ajouter la variable d'environnement `ANTHROPIC_API_KEY`.
-3. La fonction `api/analyze.ts` sert l'analyse photo ; la clé reste côté serveur.
+2. Aucune variable d'environnement n'est nécessaire (site statique, offre gratuite suffisante).
 
 ## Structure
 
@@ -37,4 +34,6 @@ Sans clé, tout fonctionne sauf l'analyse photo (le bilan peut être enregistré
 - `src/lib/program.ts` : personnalisation et progression.
 - `src/lib/store.ts` : profils et historique (localStorage).
 - `src/screens/` : onboarding, accueil, séances, bilan, progrès, profil.
-- `server/analyze-core.ts` : appel à Claude pour le bilan photo.
+- `src/lib/bodyscan.ts` : analyse locale du bilan.
+- `src/screens/Nutrition.tsx`, `src/data/nutrition.ts` : nutrition.
+- `public/mediapipe/` : modèle de détection de posture et moteur WebAssembly.

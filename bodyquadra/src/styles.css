@@ -25,8 +25,8 @@ h1,h2,h3{font-family:var(--display);text-wrap:balance;font-weight:700;line-heigh
 .grid2{display:grid;gap:10px}
 .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .side{display:none}
-.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--surface);border-top:1px solid var(--line);padding:4px 4px max(env(safe-area-inset-bottom,0px),8px);display:grid;grid-template-columns:repeat(5,1fr)}
-.tab{min-height:56px;color:var(--muted);border-radius:14px;flex-direction:column;justify-content:center;align-items:center;gap:2px;padding:6px 2px;font-size:11.5px;font-weight:600;display:flex;position:relative}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--surface);border-top:1px solid var(--line);padding:4px 4px max(env(safe-area-inset-bottom,0px),8px);display:grid;grid-template-columns:repeat(6,1fr)}
+.tab{min-height:56px;color:var(--muted);border-radius:14px;flex-direction:column;justify-content:center;align-items:center;gap:2px;padding:6px 0;font-size:11px;font-weight:600;display:flex;position:relative}
 .tab svg,.nav svg{fill:none;stroke:currentColor;stroke-width:2px;stroke-linecap:round;stroke-linejoin:round;width:26px;height:26px}
 .tab[aria-current=page]{color:var(--accent)}
 .tab[aria-current=page]:before{content:"";background:var(--accent);border-radius:0 0 4px 4px;height:3px;position:absolute;top:0;left:30%;right:30%}
@@ -230,3 +230,19 @@ details.ex .posture-box{max-width:none}
 .snapc b{font-family:var(--display);color:var(--accent);font-size:34px;line-height:1}
 .recharts-text{font-family:var(--body)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ---------- Nutrition ---------- */
+.water{display:flex;gap:5px}
+.glass{flex:1 1 0;min-width:0;max-width:34px;height:38px;border:2px solid var(--accent);border-top-width:0;border-radius:0 0 8px 8px;background:transparent;position:relative;overflow:hidden}
+.glass.on{background:linear-gradient(transparent 22%,color-mix(in srgb,var(--accent) 70%,transparent) 22%)}
+.habit{background:var(--surface2);border-radius:12px;padding:8px 12px;font-weight:600;font-size:15px}
+.tick{width:28px;height:28px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;flex:none}
+.tick.on{background:var(--rest);border-color:var(--rest);color:#fff}
+.tick svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.chip.food{gap:8px;font-size:14px;padding:6px 8px 6px 14px}
+.plate-wrap{display:flex;align-items:center;gap:18px}
+.plate{width:min(44%,180px);flex:none}
+.legend2{list-style:none;display:grid;gap:8px;font-weight:600}
+.legend2 i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:8px}
+.meal{display:grid;gap:2px;padding:10px 12px;border-radius:12px;background:var(--surface2)}
+.meal b{font-family:var(--display);text-transform:uppercase;font-size:18px;letter-spacing:.03em}

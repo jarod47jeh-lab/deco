@@ -10,6 +10,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@mediapipe/tasks-vision": "^1.3.0",
     "framer-motion": "^15.0.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
@@ -18,11 +19,9 @@
     "zustand": "^5.1.0"
   },
   "devDependencies": {
-    "@anthropic-ai/sdk": "^1.17.0",
     "@types/node": "^26.6.6",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
-    "@vercel/node": "^37.0.0",
     "@vitejs/plugin-react": "^6.3.0",
     "oxlint": "^1.94.0",
     "typescript": "~7.0.2",

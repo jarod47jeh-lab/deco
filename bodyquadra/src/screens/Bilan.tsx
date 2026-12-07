@@ -3,10 +3,10 @@ import { motion, useInView, useReducedMotion } from 'framer-motion'
 import { PolarAngleAxis, PolarGrid, Radar, RadarChart, ResponsiveContainer } from 'recharts'
 import { toast } from 'sonner'
 import { ALL_GROUPS, POSES, ZONE_LABEL, type Group, type Pose } from '../data/exercises'
-import { analyze } from '../lib/analyze'
+import { buildReport, scanPhotos } from '../lib/bodyscan'
 import { deletePhoto, getPhoto, savePhoto, shrink } from '../lib/photos'
 import { fmtDate, priorities } from '../lib/program'
-import { update, useMe, type Analysis, type Checkin } from '../lib/store'
+import { update, useMe, type Analysis, type Checkin, type Measures, type Scan } from '../lib/store'
 import { Count, Icon, confirm, cx } from '../components/ui'
 import { Multi } from './Onboarding'
 import { Top } from './Top'
@@ -30,6 +30,7 @@ export function Bilan() {
   const me = useMe()
   const [pics, setPics] = useState<Partial<Record<Pose, { blob: Blob; url: string }>>>({})
   const [kg, setKg] = useState('')
+  const [ms, setMs] = useState<Record<keyof Measures, string>>({ taille: '', hanches: '', poitrine: '', bras: '', cuisse: '' })
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
   const urls = useRef<string[]>([])
@@ -49,28 +50,42 @@ export function Bilan() {
     } catch { setErr("Cette photo n'a pas pu être lue. Essaie-en une autre.") }
   }
 
-  const save = async (withAI: boolean) => {
+  const measures = (): Measures => {
+    const m: Measures = {}
+    for (const k of Object.keys(ms) as (keyof Measures)[]) {
+      const v = parseFloat(ms[k].replace(',', '.'))
+      if (v >= 15 && v <= 250) m[k] = Math.round(v * 10) / 10
+    }
+    return m
+  }
+  const hasMs = Object.values(ms).some((v) => v.trim())
+
+  const save = async () => {
     const photos = POSES.map(([p]) => p).filter((p) => pics[p]).map((p) => ({ pose: p, blob: pics[p]!.blob }))
-    if (!photos.length) return
+    const m = measures()
+    if (!photos.length && !Object.keys(m).length) return
     setBusy(true); setErr('')
     const v = parseFloat(kg.replace(',', '.'))
     const w = v >= 30 && v <= 250 ? Math.round(v * 10) / 10 : 0
     try {
-      let a: Analysis | undefined
-      if (withAI) a = await analyze(me, photos, w)
+      let sc: Scan = {}
+      if (photos.length) {
+        try { sc = await scanPhotos(photos) } catch { setErr("L'analyse des photos n'a pas pu se lancer. Le bilan est enregistré avec tes mensurations.") }
+      }
+      const prev = me.checkins[me.checkins.length - 1]
+      const a = buildReport(me, w, m, sc, prev)
       const keys: Partial<Record<Pose, string>> = {}
       for (const p of photos) keys[p.pose] = await savePhoto(p.blob).catch(() => '') || undefined
-      const c: Checkin = { id: Date.now().toString(36), t: Date.now(), kg: w, photos: keys, a }
+      const c: Checkin = { id: Date.now().toString(36), t: Date.now(), kg: w, photos: keys, m, s: sc, a }
       update((p) => {
-        const patch: Partial<typeof p> = { checkins: [...p.checkins, c].slice(-60) }
-        if (a?.priorites.length) { patch.focus = a.priorites; patch.coach = a.conseils }
+        const patch: Partial<typeof p> = { checkins: [...p.checkins, c].slice(-60), focus: a.priorites, coach: a.conseils }
         if (w) patch.kg = w
         return patch
       })
-      if (a?.priorites.length) toast.success('Programme ajusté : focus ' + a.priorites.map((x) => ZONE_LABEL[x]).join(' et ') + '.')
+      if (a.priorites.length) toast.success('Programme ajusté : focus ' + a.priorites.map((x) => ZONE_LABEL[x]).join(' et ') + '.')
       else toast('Bilan enregistré.')
-      setPics({}); setKg('')
-    } catch (e) { setErr((e as Error).message || "L'analyse a échoué.") }
+      setPics({}); setKg(''); setMs({ taille: '', hanches: '', poitrine: '', bras: '', cuisse: '' })
+    } catch (e) { setErr((e as Error).message || "Le bilan n'a pas pu être enregistré.") }
     setBusy(false)
   }
 
@@ -109,12 +124,23 @@ export function Bilan() {
               ))}
             </div>
             <input className="field" type="number" inputMode="decimal" placeholder="Poids du jour en kg (facultatif)" aria-label="Poids du jour en kg" value={kg} onChange={(e) => setKg(e.target.value)} />
-            <button className="btn" disabled={!count || busy} onClick={() => save(true)}>
-              {busy ? <><span className="spin" /><span>Analyse en cours</span></> : <span>Analyser avec Claude</span>}
+            <details className="ex" open={hasMs || undefined}>
+              <summary><span><b>Mensurations</b><span className="small muted">Facultatif, en cm. Le tour de taille suffit pour commencer.</span></span></summary>
+              <div className="body">
+                <div className="grid3">
+                  {MEASURES.map(([k, l]) => (
+                    <label key={k} className="lbl"><span className="small muted">{l}</span>
+                      <input className="field" type="number" inputMode="decimal" value={ms[k]} onChange={(e) => setMs({ ...ms, [k]: e.target.value })} /></label>
+                  ))}
+                </div>
+                <p className="small muted">Mètre ruban à même la peau, sans serrer, le matin. Taille : au niveau du nombril. Bras et cuisse : au plus large, côté droit.</p>
+              </div>
+            </details>
+            <button className="btn" disabled={(!count && !hasMs) || busy} onClick={save}>
+              {busy ? <><span className="spin" /><span>Analyse en cours</span></> : <span>Analyser mon bilan</span>}
             </button>
-            <button className="btn ghost small" disabled={!count || busy} onClick={() => save(false)}>Enregistrer sans analyse</button>
             {err && <p className="err" role="alert">{err}</p>}
-            <p className="small muted">Tes photos restent sur cet appareil. Seule l'analyse les envoie à Claude, sans les conserver. Estimation visuelle, qui ne remplace pas un avis médical.</p>
+            <p className="small muted">Analyse faite sur ton appareil : tes photos ne sont envoyées nulle part. La première analyse télécharge le module de détection (environ 15 Mo), ensuite il fonctionne hors ligne.</p>
           </section>
           <Compare list={me.checkins} />
         </div>
@@ -127,6 +153,7 @@ export function Bilan() {
               {Object.keys(c.photos).length > 0 && (
                 <div className="poses">{POSES.filter(([p]) => c.photos[p]).map(([p, l]) => <Photo key={p} k={c.photos[p]!} alt={l} caption={l} />)}</div>
               )}
+              {c.m && Object.keys(c.m).length > 0 && <div className="chips">{MEASURES.filter(([k]) => c.m![k]).map(([k, l]) => <span key={k} className="tag big">{l} {c.m![k]} cm</span>)}</div>}
               {c.a && (i === 0 ? <Report a={c.a} prev={list[i + 1]?.a} /> : (
                 <details className="ex"><summary><b>Voir le rapport</b></summary><div className="body"><Report a={c.a} prev={list[i + 1]?.a} /></div></details>
               ))}
@@ -138,6 +165,8 @@ export function Bilan() {
     </>
   )
 }
+
+const MEASURES: [keyof Measures, string][] = [['taille', 'Taille'], ['hanches', 'Hanches'], ['poitrine', 'Poitrine'], ['bras', 'Bras'], ['cuisse', 'Cuisse']]
 
 function Compare({ list }: { list: Checkin[] }) {
   if (list.length < 2) return null

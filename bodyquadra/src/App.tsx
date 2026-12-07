@@ -9,12 +9,13 @@ import { Onboarding } from './screens/Onboarding'
 import { Home, Sessions } from './screens/Home'
 import { Bilan } from './screens/Bilan'
 import { Progress } from './screens/Progress'
+import { Nutrition } from './screens/Nutrition'
 import { Profile } from './screens/Profile'
 import { ProfileChip, newProfileRequest } from './screens/Top'
 
-type Tab = 'home' | 'seances' | 'bilan' | 'progres' | 'profil'
+type Tab = 'home' | 'seances' | 'bilan' | 'nutrition' | 'progres' | 'profil'
 const TABS: [Tab, string, React.ReactNode][] = [
-  ['home', 'Accueil', Icon.home], ['seances', 'Séances', Icon.list], ['bilan', 'Bilan', Icon.cam],
+  ['home', 'Accueil', Icon.home], ['seances', 'Séances', Icon.list], ['bilan', 'Bilan', Icon.cam], ['nutrition', 'Nutrition', Icon.food],
   ['progres', 'Progrès', Icon.chart], ['profil', 'Profil', Icon.user],
 ]
 
@@ -52,6 +53,7 @@ export default function App() {
           {tab === 'home' && <Home onStart={setPlay} goBilan={() => go('bilan')} />}
           {tab === 'seances' && <Sessions onStart={setPlay} />}
           {tab === 'bilan' && <Bilan />}
+          {tab === 'nutrition' && <Nutrition />}
           {tab === 'progres' && <Progress />}
           {tab === 'profil' && <Profile />}
         </motion.div>
