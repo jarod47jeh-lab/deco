@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Tirer les vers du nez - étapes</title>
+<style>
+body{font-family:system-ui,sans-serif;margin:24px;background:#fafafa;color:#222}
+h1{font-size:22px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}
+.card{background:#fff;border:1px solid #ddd;border-radius:10px;padding:12px}
+.card h2{font-size:16px;margin:0 0 4px}.card p{margin:0 0 8px;font-size:14px;color:#555}
+svg{width:100%;height:auto;background:#fff}
+</style></head><body>
+<h1>« Tirer les vers du nez » : dessin en 5 étapes</h1>
+<p>Idée : un petit détective tire avec une pince des vers du nez de son copain, qui transpire parce qu'il cache un secret. En orange : ce qu'on ajoute à chaque étape.</p>
+<div class="grid" id="g"></div>
+<script>
+const L=[
+`<circle cx="110" cy="110" r="45"/><rect x="75" y="155" width="70" height="105" rx="20"/>
+ <circle cx="290" cy="110" r="45"/><rect x="255" y="155" width="70" height="105" rx="20"/>`,
+`<circle cx="95" cy="100" r="4" class="f"/><circle cx="125" cy="100" r="4" class="f"/>
+ <path d="M95 128 Q110 140 128 126"/><path d="M85 85 L103 90"/><path d="M117 90 L135 85"/>
+ <circle cx="278" cy="95" r="9"/><circle cx="306" cy="95" r="9"/><circle cx="275" cy="96" r="3" class="f"/><circle cx="303" cy="96" r="3" class="f"/>
+ <ellipse cx="250" cy="115" rx="14" ry="11"/><circle cx="244" cy="120" r="2" class="f"/>
+ <path d="M278 140 q5 -6 10 0 q5 6 10 0 q5 -6 10 0"/>
+ <path d="M340 62 Q331 80 340 84 Q349 80 340 62 Z"/><path d="M352 90 Q347 100 352 102 Q357 100 352 90 Z"/>`,
+`<path d="M145 185 L175 160"/><path d="M175 160 L205 138"/><path d="M178 165 L208 144"/><path d="M205 138 L208 144"/>`,
+`<path d="M240 123 C228 152 218 112 207 141" stroke-width="11"/><path d="M240 123 C228 152 218 112 207 141" class="w" stroke-width="7"/>
+ <path d="M246 126 C252 150 236 160 248 182" stroke-width="11"/><path d="M246 126 C252 150 236 160 248 182" class="w" stroke-width="7"/>
+ <circle cx="246" cy="178" r="1.5" class="f"/><circle cx="252" cy="179" r="1.5" class="f"/>`,
+`<rect x="15" y="12" width="175" height="40" rx="14"/><path d="M90 52 L100 64 L108 52"/>
+ <text x="102" y="38" text-anchor="middle" font-size="14" class="t">Alors... dis-moi tout !</text>
+ <rect x="252" y="183" width="40" height="22" rx="2"/><text x="272" y="198" text-anchor="middle" font-size="9" class="t">SECRET</text>
+ <path d="M222 100 L215 92"/><path d="M228 96 L226 86"/><path d="M216 108 L206 104"/>`
+];
+const T=[["1. Les formes","Deux ronds pour les têtes, deux rectangles arrondis pour les corps."],
+["2. Les visages","À gauche : sourire malin, sourcils froncés. À droite : gros yeux, gros nez, bouche en zigzag, gouttes de sueur."],
+["3. Le bras et la pince","Un trait pour le bras, deux traits pour la pince à épiler."],
+["4. Les vers","Deux tubes ondulés qui sortent du nez : un attrapé par la pince, un qui pend avec deux petits yeux."],
+["5. Les détails","Bulle « Alors... dis-moi tout ! », petit papier SECRET, traits de surprise. Puis on colorie."]];
+const g=document.getElementById('g');
+T.forEach((t,i)=>{let s='';for(let k=0;k<=i;k++){const c=k===i?'#e8590c':'#222';
+ s+=`<g stroke="${c}" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="--c:${c}">${L[k]}</g>`;}
+ g.insertAdjacentHTML('beforeend',`<div class="card"><h2>${t[0]}</h2><p>${t[1]}</p><svg viewBox="0 0 400 290">${s}</svg></div>`);});
+</script>
+<style>.f{fill:var(--c);stroke:none}.t{fill:var(--c);stroke:none;font-family:system-ui}.w{stroke:#f7a1b5}</style>
+</body></html>
