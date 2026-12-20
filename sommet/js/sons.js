@@ -1,12 +1,13 @@
 // Sons synthétisés : aucun fichier audio à charger.
 
 let ctx = null;
-let actif = localStorage.getItem('sommet-son') !== 'off';
+let actif = true;
+try { actif = localStorage.getItem('sommet-son') !== 'off'; } catch { /* stockage indisponible */ }
 
 export function sonActif() { return actif; }
 export function basculerSon() {
   actif = !actif;
-  localStorage.setItem('sommet-son', actif ? 'on' : 'off');
+  try { localStorage.setItem('sommet-son', actif ? 'on' : 'off'); } catch { /* idem */ }
   return actif;
 }
 

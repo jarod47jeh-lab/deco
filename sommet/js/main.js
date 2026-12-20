@@ -45,9 +45,11 @@ function chargerPartie() {
 }
 
 function sauver() {
-  localStorage.setItem('sommet-brouillon', JSON.stringify(state.brouillon));
-  if (state.partie) localStorage.setItem(CLE, JSON.stringify(state.partie));
-  else localStorage.removeItem(CLE);
+  try {
+    localStorage.setItem('sommet-brouillon', JSON.stringify(state.brouillon));
+    if (state.partie) localStorage.setItem(CLE, JSON.stringify(state.partie));
+    else localStorage.removeItem(CLE);
+  } catch { /* stockage indisponible : la partie continue sans sauvegarde */ }
 }
 
 // ---------- Outils ----------
