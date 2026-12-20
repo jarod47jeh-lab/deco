@@ -5,7 +5,9 @@ const app = document.getElementById('app');
 const CLE = 'sommet-partie';
 const COULEURS = ['#ff3d8b', '#2de2e6', '#ffc83d', '#a66bff'];
 const NOMS_EQUIPES = ['Équipe Rose', 'Équipe Turquoise', 'Équipe Or', 'Équipe Violette'];
-const POINTS_MOT = 10;
+// Points d'un mot trouvé selon la mise annoncée : moins on annonce de briques, plus ça rapporte.
+const BAREME = { 1: 30, 2: 20, 3: 10, 4: 5, 5: 5 };
+const MISE_MAX = 5;
 const BONUS_SANS_FAUTE = 20;
 const POINTS_CASE = 50;
 const BONUS_SOMMET = 100;
@@ -19,6 +21,7 @@ const brouillonParDefaut = () => ({
   difficulte: 'normal',
   duree: 40,
   mots: 7,
+  briques: 15,
   tours: 1,
 });
 
@@ -111,7 +114,7 @@ function nouvellePartie() {
     equipes.forEach((_, i) => planning.push({ equipe: i, donneur: t % 2 }));
   }
   state.partie = {
-    config: { difficulte: b.difficulte, duree: b.duree, mots: b.mots },
+    config: { difficulte: b.difficulte, duree: b.duree, mots: b.mots, briques: b.briques },
     equipes, planning, tour: 0, utilises: [], historique: [],
     choix: null, manche: null, finale: null, ecran: 'tour',
   };
@@ -136,7 +139,8 @@ function choisirTheme(id) {
   p().utilises.push(...mots);
   p().manche = {
     theme: theme.id,
-    mots: mots.map((mot) => ({ mot, etat: 'attente', passes: 0 })),
+    mots: mots.map((mot) => ({ mot, etat: 'attente', passes: 0, mise: null, indices: 0 })),
+    capital: p().config.briques,
     file: mots.map((_, i) => i),
     restant: p().config.duree * 1000,
   };
@@ -211,15 +215,43 @@ function demarrerManche() {
   });
 }
 
-function actionMot(type) {
+// Un mot se joue en deux temps : on annonce une mise de briques, puis on donne
+// les indices un par un. Seules les briques réellement utilisées sont décomptées.
+function actionMot(type, n) {
   const m = p().manche;
   if (!m || chrono.enPause || !m.file.length) return;
-  const i = m.file.shift();
+  const i = m.file[0];
   const mot = m.mots[i];
-  if (type === 'trouve') { mot.etat = 'trouve'; sons.trouve(); }
-  if (type === 'faute') { mot.etat = 'faute'; sons.faute(); }
-  if (type === 'passe') { mot.passes++; m.file.push(i); sons.passe(); }
-  if (!m.file.length) {
+
+  if (mot.mise === null) {
+    if (type === 'mise' && n >= 1 && n <= Math.min(MISE_MAX, m.capital)) {
+      mot.mise = n;
+      sons.decompte();
+      afficherMotCourant('mise');
+    } else if (type === 'passe') {
+      mot.passes++;
+      m.file.push(m.file.shift());
+      sons.passe();
+      afficherMotCourant('passe');
+    }
+    return;
+  }
+
+  if (type === 'indice') {
+    if (mot.indices >= mot.mise) return;
+    mot.indices++;
+    m.capital--;
+    sons.tic();
+    afficherMotCourant('indice');
+    return;
+  }
+  if (type === 'trouve' && mot.indices >= 1) { mot.etat = 'trouve'; mot.points = BAREME[mot.mise]; sons.trouve(); }
+  else if (type === 'rate' && mot.indices >= mot.mise) { mot.etat = 'rate-mise'; sons.faute(); }
+  else if (type === 'faute') { mot.etat = 'faute'; sons.faute(); }
+  else return;
+
+  m.file.shift();
+  if (!m.file.length || m.capital <= 0) {
     arreterChrono();
     terminerManche();
     return;
@@ -227,16 +259,45 @@ function actionMot(type) {
   afficherMotCourant(type);
 }
 
+function briquesHTML(total, allumees) {
+  return Array.from({ length: total }, (_, k) => `<span class="brique ${k < allumees ? 'posee' : ''}"></span>`).join('');
+}
+
 function afficherMotCourant(effet) {
   const m = p().manche;
   const mot = m.mots[m.file[0]];
   const carte = document.getElementById('mot');
   carte.textContent = mot.mot;
-  carte.className = 'mot-carte ' + (effet ? 'effet-' + effet : '');
-  document.getElementById('mot-info').textContent = mot.passes ? 'Mot déjà passé' : '\u00a0';
+  carte.className = 'mot-carte ' + (effet && effet !== 'indice' && effet !== 'mise' ? 'effet-' + effet : '');
   const trouves = m.mots.filter((x) => x.etat === 'trouve').length;
   document.getElementById('compteur').innerHTML = pastilles(m.mots);
   document.getElementById('compteur-txt').textContent = `${trouves} / ${m.mots.length}`;
+  document.getElementById('capital').innerHTML = `<b>${m.capital}</b> brique${m.capital > 1 ? 's' : ''}`;
+  const info = document.getElementById('mot-info');
+  const zone = document.getElementById('actions');
+
+  if (mot.mise === null) {
+    const max = Math.min(MISE_MAX, m.capital);
+    info.innerHTML = `${mot.passes ? 'Mot déjà passé. ' : ''}En combien d'indices ?`;
+    zone.className = 'actions mise';
+    zone.innerHTML = `<div class="mises">${Array.from({ length: MISE_MAX }, (_, k) => k + 1).map((n) => `
+        <button class="btn-mise" data-action="mot" data-type="mise" data-n="${n}" ${n > max ? 'disabled' : ''}>
+          <span class="mise-n">${n}</span><span class="mise-pts">${BAREME[n]} pts</span>
+        </button>`).join('')}</div>
+      <button class="btn-action passe" data-action="mot" data-type="passe">Passer</button>`;
+    return;
+  }
+
+  const epuise = mot.indices >= mot.mise;
+  info.innerHTML = `<div class="briques" aria-label="${mot.indices} indice(s) donné(s) sur ${mot.mise}">${briquesHTML(mot.mise, mot.indices)}</div>
+    <span>Mise ${mot.mise} pour ${BAREME[mot.mise]} pts, ${mot.indices} indice${mot.indices > 1 ? 's' : ''} donné${mot.indices > 1 ? 's' : ''}</span>`;
+  zone.className = 'actions';
+  zone.innerHTML = `
+    <button class="btn-action faute" data-action="mot" data-type="faute">Faute</button>
+    ${epuise
+      ? `<button class="btn-action rate" data-action="mot" data-type="rate">Pas trouvé</button>`
+      : `<button class="btn-action indice" data-action="mot" data-type="indice">Indice${mot.indices ? ` ${mot.indices + 1}` : ''}</button>`}
+    <button class="btn-action trouve" data-action="mot" data-type="trouve" ${mot.indices ? '' : 'disabled'}>Trouvé</button>`;
 }
 
 function pastilles(mots) {
@@ -248,7 +309,7 @@ function terminerManche() {
   m.mots.forEach((x) => { if (x.etat === 'attente') x.etat = 'rate'; });
   const trouves = m.mots.filter((x) => x.etat === 'trouve').length;
   const sansFaute = trouves === m.mots.length;
-  m.points = trouves * POINTS_MOT + (sansFaute ? BONUS_SANS_FAUTE : 0);
+  m.points = m.mots.reduce((t, x) => t + (x.points || 0), 0) + (sansFaute ? BONUS_SANS_FAUTE : 0);
   m.bonus = sansFaute;
   const t = tourCourant();
   const eq = equipe(t.equipe);
@@ -411,7 +472,12 @@ const ecrans = {
         <li>L'équipe choisit un thème parmi trois.</li>
         <li>Celui qui devine tourne le dos à l'écran. Celui qui fait deviner voit les mots un par un.</li>
         <li>Il donne des indices pour faire trouver chaque mot avant la fin du chrono.</li>
-        <li><b>Trouvé</b> : ${POINTS_MOT} points. <b>Passer</b> : le mot revient plus tard. <b>Faute</b> : le mot est perdu.</li>
+        <li>Chaque équipe reçoit un capital de briques pour la manche. Un indice d'un seul mot coûte une brique.</li>
+        <li>Avant chaque mot, celui qui fait deviner annonce sa mise : en combien d'indices il va le faire trouver (de 1 à ${MISE_MAX}).</li>
+        <li>Il touche <b>Indice</b> à chaque mot d'indice donné. Seules les briques réellement utilisées sont retirées du capital.</li>
+        <li><b>Trouvé</b> : les points dépendent de la mise annoncée : ${Object.entries(BAREME).map(([n, v]) => `${n} brique${n > 1 ? 's' : ''} = ${v} pts`).join(', ')}.</li>
+        <li>Mise épuisée sans bonne réponse : le mot est perdu. <b>Faute</b> : le mot est perdu. <b>Passer</b> (avant la mise seulement) : le mot revient plus tard.</li>
+        <li>La manche s'arrête à la fin du chrono, quand tous les mots sont joués ou quand il n'y a plus de briques.</li>
         <li>Tous les mots trouvés : ${BONUS_SANS_FAUTE} points de bonus.</li>
       </ul>
       <h2>Ce qui est interdit</h2>
@@ -426,7 +492,7 @@ const ecrans = {
       Celui qui fait deviner cite des exemples, son partenaire doit trouver la catégorie. Toutes les cases trouvées avant la fin du chrono : le sommet est atteint.</p>
       <p>Chaque case vaut ${POINTS_CASE} points, et le sommet rapporte ${BONUS_SOMMET} points de bonus. En cas d'égalité, chaque équipe à égalité tente sa finale : la plus haute pyramide gagne.</p>
       <h2>Raccourcis clavier</h2>
-      <p>Espace ou Entrée : trouvé. Flèche droite ou P : passer. F : faute. Échap : pause.</p>
+      <p>Chiffres 1 à ${MISE_MAX} : mise. I ou flèche haut : indice. Espace ou Entrée : trouvé. N : pas trouvé (mise épuisée). P : passer. F : faute. Échap : pause.</p>
       <div class="pile-boutons"><button class="btn btn-or" data-action="config">Lancer une partie</button></div>
     </section>`;
   },
@@ -454,6 +520,8 @@ const ecrans = {
       <div class="puces">${choix('duree', [30, 40, 60, 90], (v) => `${v} s`)}</div>
       <h2>Mots par manche</h2>
       <div class="puces">${choix('mots', [5, 6, 7, 8])}</div>
+      <h2>Briques par manche</h2>
+      <div class="puces">${choix('briques', [10, 15, 20, 25])}</div>
       <h2>Nombre de manches</h2>
       <div class="puces">${choix('tours', [1, 2], (v) => (v === 1 ? 'Chaque joueur fait deviner 1 fois' : 'Chaque joueur fait deviner 2 fois'))}</div>
       <div class="pile-boutons"><button class="btn btn-or btn-grand" data-action="lancer">C'est parti</button></div>
@@ -489,7 +557,8 @@ const ecrans = {
       <div class="consigne">
         <p class="grand"><b>${esc(eq.joueurs[1 - t.donneur])}</b>, tournez le dos à l'écran.</p>
         <p class="grand"><b>${esc(eq.joueurs[t.donneur])}</b>, placez-vous face à l'écran.</p>
-        <p>${p().manche.mots.length} mots à faire deviner en ${p().config.duree} secondes.</p>
+        <p>${p().manche.mots.length} mots à faire deviner en ${p().config.duree} secondes, avec ${p().manche.capital} briques.</p>
+        <p>Pour chaque mot, annoncez en combien d'indices vous le faites deviner. Un indice = un seul mot = une brique.</p>
       </div>
       <div class="pile-boutons"><button class="btn btn-or btn-grand" data-action="top">Top départ</button></div>
       <div id="decompte" class="decompte" hidden></div>
@@ -508,16 +577,12 @@ const ecrans = {
         <button class="btn-icone" data-action="pause">Pause</button>
       </div>
       <div class="barre-fond"><div id="barre" class="barre"></div></div>
-      <div class="compteur"><div id="compteur">${pastilles(m.mots)}</div><span id="compteur-txt"></span></div>
+      <div class="compteur"><div id="compteur">${pastilles(m.mots)}</div><span id="compteur-txt"></span><span id="capital" class="capital"></span></div>
       <div class="scene">
         <div id="mot" class="mot-carte"></div>
         <div id="mot-info" class="mot-info">&nbsp;</div>
       </div>
-      <div class="actions">
-        <button class="btn-action faute" data-action="mot" data-type="faute">Faute</button>
-        <button class="btn-action passe" data-action="mot" data-type="passe">Passer</button>
-        <button class="btn-action trouve" data-action="mot" data-type="trouve">Trouvé</button>
-      </div>
+      <div id="actions" class="actions"></div>
       ${overlayPause()}
     </section>`;
   },
@@ -528,15 +593,21 @@ const ecrans = {
     const m = p().manche;
     const trouves = m.mots.filter((x) => x.etat === 'trouve').length;
     const dernier = p().tour + 1 >= p().planning.length;
-    const libelles = { trouve: 'Trouvé', faute: 'Faute', rate: 'Pas trouvé' };
+    const detail = (x) => {
+      if (x.etat === 'trouve') return `Mise ${x.mise}, trouvé en ${x.indices} : +${x.points}`;
+      if (x.etat === 'rate-mise') return `Mise ${x.mise} épuisée`;
+      if (x.etat === 'faute') return 'Faute';
+      return 'Pas joué';
+    };
     return `${entete('Fin de la manche')}<section class="ecran bilan" style="--c:${eq.couleur}">
       <div class="annonce">
         <div class="annonce-equipe">${esc(eq.nom)}</div>
         <div class="points-gros">+${m.points}</div>
-        <p>${trouves} mot${trouves > 1 ? 's' : ''} trouvé${trouves > 1 ? 's' : ''} sur ${m.mots.length}${m.bonus ? ', bonus sans faute' : ''}</p>
+        <p>${trouves} mot${trouves > 1 ? 's' : ''} trouvé${trouves > 1 ? 's' : ''} sur ${m.mots.length}${m.bonus ? `, bonus de ${BONUS_SANS_FAUTE} points` : ''}</p>
+        <p>${m.capital <= 0 ? 'Toutes les briques ont été utilisées.' : `Briques restantes : ${m.capital} sur ${p().config.briques}.`}</p>
       </div>
       <ul class="liste-mots">
-        ${m.mots.map((x) => `<li class="${x.etat}"><span>${esc(x.mot)}</span><em>${libelles[x.etat]}</em></li>`).join('')}
+        ${m.mots.map((x) => `<li class="${x.etat}"><span>${esc(x.mot)}</span><em>${detail(x)}</em></li>`).join('')}
       </ul>
       ${scoresMini()}
       <div class="pile-boutons"><button class="btn btn-or btn-grand" data-action="suivant">${dernier ? 'Voir le classement' : 'Manche suivante'}</button></div>
@@ -709,7 +780,7 @@ const actions = {
   lancer() { debloquerSon(); nouvellePartie(); },
   theme(el) { choisirTheme(el.dataset.id); },
   top(el) { el.disabled = true; demarrerManche(); },
-  mot(el) { actionMot(el.dataset.type); },
+  mot(el) { actionMot(el.dataset.type, Number(el.dataset.n)); },
   pause() { pause(); },
   'reprendre-chrono'() { reprendre(); },
   abandon() {
@@ -758,7 +829,19 @@ document.addEventListener('keydown', (e) => {
   const pauseOuverte = !document.getElementById('pause').hidden;
   if (e.key === 'Escape') { e.preventDefault(); pauseOuverte ? reprendre() : pause(); return; }
   if (pauseOuverte || e.repeat) return;
-  const agir = state.ecran === 'jeu' ? actionMot : actionCase;
+  if (state.ecran === 'jeu') {
+    const m = p().manche;
+    const mot = m.mots[m.file[0]];
+    const k = e.key.toLowerCase();
+    if (/^[1-9]$/.test(k)) { e.preventDefault(); actionMot('mise', Number(k)); }
+    else if (k === 'i' || k === 'arrowup') { e.preventDefault(); actionMot('indice'); }
+    else if (k === ' ' || k === 'enter') { e.preventDefault(); actionMot('trouve'); }
+    else if (k === 'n' && mot.mise !== null) { e.preventDefault(); actionMot('rate'); }
+    else if (k === 'p' || k === 'arrowright') { e.preventDefault(); actionMot('passe'); }
+    else if (k === 'f') { e.preventDefault(); actionMot('faute'); }
+    return;
+  }
+  const agir = actionCase;
   if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); agir('trouve'); }
   else if (e.key === 'ArrowRight' || e.key.toLowerCase() === 'p') { e.preventDefault(); agir('passe'); }
   else if (e.key.toLowerCase() === 'f') { e.preventDefault(); agir('faute'); }
