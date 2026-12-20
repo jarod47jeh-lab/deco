@@ -2,18 +2,24 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as M from '../js/moteur.js';
-import { REGLAGES_DEFAUT, BAREME, BONUS_SANS_FAUTE, POINTS_CASE, BONUS_SOMMET } from '../js/regles.js';
+import { REGLAGES_DEFAUT, FORMATS, formatCorrespondant, dureeEstimee } from '../js/regles.js';
+
+const BAREME = REGLAGES_DEFAUT.bareme;
+const BONUS_SANS_FAUTE = REGLAGES_DEFAUT.bonusSansFaute;
+const POINTS_CASE = REGLAGES_DEFAUT.pointsCase;
+const BONUS_SOMMET = REGLAGES_DEFAUT.bonusSommet;
+const nouvelle = (r) => M.creerPartie(r, M.construireCatalogue(r));
 
 const reglages = (r = {}) => structuredClone({ ...REGLAGES_DEFAUT, ...r });
 
 function partieEnManche(r) {
-  const p = M.creerPartie(reglages(r));
+  const p = nouvelle(reglages(r));
   M.choisirTheme(p, p.choix[0]);
   return p;
 }
 
 test('création : équipes, planning et trois thèmes proposés', () => {
-  const p = M.creerPartie(reglages({ nbEquipes: 3, tours: 2 }));
+  const p = nouvelle(reglages({ nbEquipes: 3, tours: 2 }));
   assert.equal(p.equipes.length, 3);
   assert.equal(p.planning.length, 12);
   assert.deepEqual(p.planning.slice(0, 4), [
@@ -26,7 +32,7 @@ test('noms vides remplacés par des noms par défaut', () => {
   const r = reglages();
   r.equipes[0].nom = '  ';
   r.equipes[0].joueurs[1] = '';
-  const p = M.creerPartie(r);
+  const p = nouvelle(r);
   assert.equal(p.equipes[0].nom, 'Équipe Ambre');
   assert.equal(p.equipes[0].joueurs[1], 'Joueur 2');
 });
@@ -100,7 +106,7 @@ test('bilan : mots restants marqués non joués, pas de bonus', () => {
 });
 
 test('enchaînement des tours jusqu’au classement, sans mot répété', () => {
-  const p = M.creerPartie(reglages({ nbEquipes: 2, tours: 2 }));
+  const p = nouvelle(reglages({ nbEquipes: 2, tours: 2 }));
   const vus = [];
   let ecran = 'tour';
   let n = 0;
@@ -117,7 +123,7 @@ test('enchaînement des tours jusqu’au classement, sans mot répété', () => 
 });
 
 test('finale : les ex aequo jouent tous, la plus haute pyramide gagne', () => {
-  const p = M.creerPartie(reglages({ nbEquipes: 3 }));
+  const p = nouvelle(reglages({ nbEquipes: 3 }));
   p.equipes[0].score = 80; p.equipes[1].score = 80; p.equipes[2].score = 10;
   M.lancerFinale(p);
   assert.deepEqual(p.finale.finalistes, [0, 1]);
@@ -140,7 +146,7 @@ test('finale : les ex aequo jouent tous, la plus haute pyramide gagne', () => {
 });
 
 test('finale : une case passée revient en fin de file', () => {
-  const p = M.creerPartie(reglages());
+  const p = nouvelle(reglages());
   M.lancerFinale(p);
   M.choisirDonneurFinale(p, 0);
   const premiere = M.caseCourante(p).cat;
@@ -153,4 +159,84 @@ test('reprise après rechargement : on rejoue le tour interrompu', () => {
   p.ecran = 'jeu';
   assert.equal(M.ecranDeReprise(p), 'tour');
   assert.equal(p.manche, null);
+});
+
+test('format : mise max, passes limitées et pénalité de faute', () => {
+  const p = partieEnManche({ ...FORMATS.champions.valeurs, briques: 12 });
+  assert.equal(M.miser(p, 4).ok, true);
+  const q = partieEnManche({ miseMax: 3 });
+  assert.equal(M.miser(q, 4).ok, false);
+  const c = partieEnManche({ passes: 1, penaliteFaute: 10 });
+  assert.ok(M.passer(c).ok);
+  assert.equal(M.passer(c).ok, false, 'une seule passe');
+  M.miser(c, 1);
+  M.conclureMot(c, 'faute');
+  const r = M.terminerManche(c);
+  assert.equal(r.points, -10);
+  assert.equal(c.equipes[0].score, 0, 'le score ne descend pas sous zéro');
+});
+
+test('pénalité de faute retirée du total de la manche', () => {
+  const p = partieEnManche({ penaliteFaute: 10 });
+  M.miser(p, 1); M.donnerIndice(p); M.conclureMot(p, 'trouve');
+  M.miser(p, 1); M.conclureMot(p, 'faute');
+  assert.equal(M.terminerManche(p).points, BAREME[1] - 10);
+});
+
+test('barème personnalisé appliqué', () => {
+  const p = partieEnManche({ bareme: { 1: 50, 2: 25, 3: 15, 4: 10, 5: 5 } });
+  M.miser(p, 2); M.donnerIndice(p); M.conclureMot(p, 'trouve');
+  assert.equal(p.manche.mots[0].points, 25);
+});
+
+test('catalogue : thèmes exclus et thèmes personnels', () => {
+  const perso = { themes: [{ id: 'perso-a', nom: 'Mon thème', mots: { 1: [], 2: ['un', 'deux', 'trois', 'quatre', 'cinq', 'six', 'sept'], 3: [] } }], categories: [{ texte: 'Ma catégorie', niveau: 2 }] };
+  const r = reglages({ themesExclus: ['animaux'] });
+  const cat = M.construireCatalogue(r, perso);
+  assert.ok(!cat.themes.some((t) => t.id === 'animaux'));
+  assert.ok(cat.themes.some((t) => t.id === 'perso-a'));
+  assert.ok(cat.categories[2].includes('Ma catégorie'));
+  assert.equal(M.construireCatalogue({ ...r, categories: 'integrees' }, perso).categories[2].includes('Ma catégorie'), false);
+  assert.deepEqual(M.construireCatalogue({ ...r, categories: 'perso' }, perso).categories[1], []);
+});
+
+test('vérification : partie injouable signalée', () => {
+  const r = reglages();
+  const tousExclus = { ...r, themesExclus: M.construireCatalogue(r).themes.map((t) => t.id) };
+  assert.match(M.verifier(tousExclus, M.construireCatalogue(tousExclus)), /Aucun thème/);
+  const sansCat = { ...r, categories: 'perso' };
+  assert.match(M.verifier(sansCat, M.construireCatalogue(sansCat)), /catégories/);
+  assert.equal(M.verifier(r, M.construireCatalogue(r)), null);
+});
+
+test('un thème personnel seul suffit à jouer', () => {
+  const mots = ['a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7'];
+  const perso = { themes: [{ id: 'perso-x', nom: 'X', mots: { 1: mots, 2: [], 3: [] } }], categories: [] };
+  const r = reglages({ difficulte: 'enfant' });
+  r.themesExclus = M.construireCatalogue(r).themes.map((t) => t.id);
+  const cat = M.construireCatalogue(r, perso);
+  assert.equal(M.verifier(r, cat), null);
+  const p = M.creerPartie(r, cat);
+  assert.deepEqual(p.choix, ['perso-x']);
+});
+
+test('finale : toutes les équipes jouent, le score total décide', () => {
+  const p = nouvelle(reglages({ nbEquipes: 3, finalistes: 'toutes' }));
+  p.equipes[0].score = 100; p.equipes[1].score = 40; p.equipes[2].score = 70;
+  M.lancerFinale(p);
+  assert.deepEqual(p.finale.finalistes, [1, 2, 0], 'du dernier au premier');
+  for (const _ of [0, 1, 2]) {
+    M.choisirDonneurFinale(p, 0);
+    let r; do { r = M.actionFinale(p, 'trouve'); } while (!r.fin);
+    M.terminerFinale(p, 0);
+    M.finalisteSuivant(p);
+  }
+  assert.equal(M.vainqueur(p).equipe, 0);
+});
+
+test('formats : reconnaissance et durée estimée', () => {
+  assert.equal(formatCorrespondant(reglages()), 'emission');
+  assert.equal(formatCorrespondant(reglages(FORMATS.junior.valeurs)), 'junior');
+  assert.equal(formatCorrespondant(reglages({ briques: 30 })), 'perso');
+  assert.ok(dureeEstimee(reglages({ tours: 2 })) > dureeEstimee(reglages()));
 });

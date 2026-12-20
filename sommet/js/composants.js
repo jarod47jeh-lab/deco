@@ -45,14 +45,6 @@ export function nombre(valeur, depart = valeur) {
   return `<number-flow data-nombre="${valeur}" data-de="${depart}">${valeur}</number-flow>`;
 }
 
-export function bandeauScores(equipes, scoresAvant = null) {
-  return `<div class="scores" data-entree>${equipes.map((e, i) => `
-    <div class="score" style="--c:${e.couleur}">
-      <span class="score-nom">${esc(e.nom)}</span>
-      <b>${nombre(e.score, scoresAvant ? scoresAvant[i] : e.score)}</b>
-    </div>`).join('')}</div>`;
-}
-
 export function entete(titre, son) {
   return `<header class="entete">
     <button class="marque" data-action="menu" aria-label="Retour à l'accueil">Sommet<span>!</span></button>
@@ -72,5 +64,43 @@ export function overlayPause() {
         <button class="btn btn-trait" data-action="abandon">Rejouer ce tour</button>
       </div>
     </div>
+  </div>`;
+}
+
+// ---------- Plateau ----------
+
+// Les pupitres des équipes, façon plateau : nom, joueurs, score lumineux.
+export function pupitres(equipes, { actif = -1, scoresAvant = null } = {}) {
+  return `<div class="pupitres" data-entree>${equipes.map((e, i) => `
+    <div class="pupitre ${i === actif ? 'actif' : ''}" style="--c:${e.couleur}">
+      <span class="pupitre-nom">${esc(e.nom)}</span>
+      <span class="pupitre-joueurs">${esc(e.joueurs.join(' et '))}</span>
+      <b class="pupitre-score">${nombre(e.score, scoresAvant ? scoresAvant[i] : e.score)}</b>
+    </div>`).join('')}</div>`;
+}
+
+// Bandeau bas d'écran, comme à la télévision.
+export function bandeau(titre, sousTitre) {
+  return `<div class="bandeau" data-entree><span class="bandeau-titre">${esc(titre)}</span><span class="bandeau-sous">${esc(sousTitre)}</span></div>`;
+}
+
+// ---------- Contrôles de la régie ----------
+
+// Contrôle segmenté. valeurs : [[valeur, libellé], ...]
+export function segments(champ, courant, valeurs, { action = 'regler' } = {}) {
+  return `<div class="segments" role="radiogroup">${valeurs.map(([v, libelle]) => {
+    const actif = JSON.stringify(v) === JSON.stringify(courant);
+    return `<button class="segment ${actif ? 'actif' : ''}" role="radio" aria-checked="${actif}" data-action="${action}" data-champ="${champ}" data-valeur='${esc(JSON.stringify(v))}'>${esc(libelle)}</button>`;
+  }).join('')}</div>`;
+}
+
+export function interrupteur(champ, actif, { desactive = false, action = 'basculer', id = '' } = {}) {
+  return `<button class="interrupteur ${actif ? 'actif' : ''}" role="switch" aria-checked="${actif}" data-action="${action}" data-champ="${champ}" ${id ? `data-id="${esc(id)}"` : ''} ${desactive ? 'disabled' : ''}><i></i></button>`;
+}
+
+export function reglage(titre, aide, controle) {
+  return `<div class="reglage" data-entree>
+    <div class="reglage-texte"><span class="reglage-titre">${esc(titre)}</span>${aide ? `<span class="reglage-aide">${aide}</span>` : ''}</div>
+    <div class="reglage-controle">${controle}</div>
   </div>`;
 }

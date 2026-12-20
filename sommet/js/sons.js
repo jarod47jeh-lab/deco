@@ -46,6 +46,13 @@ export const sons = {
   decompte() { note(660, 0, 0.15, { type: 'triangle', volume: 0.2 }); },
   go() { note(990, 0, 0.35, { type: 'triangle', volume: 0.25 }); },
   fin() { note(220, 0, 0.7, { type: 'sawtooth', volume: 0.18 }); note(165, 0.05, 0.7, { type: 'square', volume: 0.08 }); },
+  // Indicatif de début de manche : trois notes montantes et un accord tenu.
+  jingle() {
+    [392, 523, 659].forEach((f, i) => note(f, i * 0.11, 0.18, { type: 'triangle', volume: 0.2 }));
+    note(784, 0.33, 0.7, { type: 'triangle', volume: 0.22 });
+    note(988, 0.33, 0.7, { type: 'sine', volume: 0.12 });
+    note(98, 0.33, 0.5, { type: 'sine', volume: 0.3, glisse: 70 });
+  },
   fanfare() {
     [523, 659, 784, 1047].forEach((f, i) => note(f, i * 0.12, 0.25, { type: 'triangle', volume: 0.22 }));
     note(1047, 0.5, 0.6, { type: 'triangle', volume: 0.22 });

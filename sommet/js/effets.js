@@ -63,10 +63,11 @@ export async function animerNombres(racine) {
     const de = Number(el.dataset.de ?? el.dataset.nombre);
     const vers = Number(el.dataset.nombre);
     if (ok && el.tagName === 'NUMBER-FLOW' && el.update) {
+      el.locales = 'fr-FR';
       el.update(de);
       if (de !== vers) setTimeout(() => el.update(vers), reduit() ? 0 : 450);
     } else {
-      el.textContent = vers;
+      el.textContent = vers.toLocaleString('fr-FR');
     }
   });
 }
