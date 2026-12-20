@@ -41,6 +41,7 @@ export const sons = {
   trouve() { note(880, 0, 0.12, { type: 'triangle' }); note(1320, 0.08, 0.2, { type: 'triangle' }); },
   passe() { note(500, 0, 0.18, { type: 'sine', volume: 0.15, glisse: 300 }); },
   faute() { note(140, 0, 0.45, { type: 'sawtooth', volume: 0.2 }); note(147, 0, 0.45, { type: 'square', volume: 0.08 }); },
+  brique() { note(180, 0, 0.09, { type: 'triangle', volume: 0.3, glisse: 90 }); note(1400, 0.01, 0.04, { type: 'sine', volume: 0.05 }); },
   tic() { note(1000, 0, 0.05, { type: 'square', volume: 0.06 }); },
   decompte() { note(660, 0, 0.15, { type: 'triangle', volume: 0.2 }); },
   go() { note(990, 0, 0.35, { type: 'triangle', volume: 0.25 }); },
