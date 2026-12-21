@@ -147,6 +147,7 @@ VIEWS.profiles = () => {
 
   wrap.append(el('button', { class: 'primary wide', onclick: () => go('newProfile') }, '➕ Nouveau profil'));
   wrap.append(el('button', { class: 'link-btn', onclick: () => go('guide') }, '📖 Guide de prononciation'));
+  wrap.append(lienSommet());
   return wrap;
 };
 
@@ -244,6 +245,20 @@ function dailyPlan(p, cfg) {
     unitId: fresh.length && !revisions.length ? nextUnit : null,
     unitTitle: nextUnit ? UNIT_BY_ID[nextUnit].title : null,
   };
+}
+
+// Lien vers Sommet !, le jeu de mots en équipes servi dans le dossier sommet/.
+function lienSommet() {
+  return el('a', { class: 'sommet-lien', href: './sommet/' }, [
+    el('span', { class: 'sommet-pyr', 'aria-hidden': 'true' }, [
+      el('i', { class: 'haut' }), el('span', {}, [el('i'), el('i')]), el('span', {}, [el('i'), el('i'), el('i')]),
+    ]),
+    el('span', { class: 'word-text' }, [
+      el('b', {}, ['Sommet', el('span', {}, '!')]),
+      el('small', {}, 'Le jeu de mots en équipes, pour les soirées en famille'),
+    ]),
+    el('span', { class: 'daily-go' }, '▶'),
+  ]);
 }
 
 // --- Écran : accueil --------------------------------------------------------
@@ -348,6 +363,8 @@ VIEWS.home = () => {
       })
     )
   );
+
+  wrap.append(lienSommet());
 
   wrap.append(el('div', { class: 'tools' }, [
     el('button', { class: 'tool', onclick: () => go('guide') }, ['📖', 'Prononcer']),

@@ -363,6 +363,24 @@ h1, h2 { margin: 0; }
 .daily .word-text small { color: inherit; opacity: .9; }
 .daily-go { font-size: 1.6rem; opacity: .8; }
 
+/* --- Lien vers Sommet ! (jeu de mots en équipes, dossier sommet/) --- */
+
+.sommet-lien {
+  display: flex; align-items: center; gap: 16px; width: 100%; margin-top: 18px;
+  padding: 16px 18px; min-height: 84px; border-radius: var(--radius);
+  background: radial-gradient(ellipse 60% 120% at 20% 0%, rgba(255, 190, 90, .18), transparent 70%), #140b22;
+  color: #f3e9d8; text-decoration: none; box-shadow: var(--shadow); transition: transform .1s;
+}
+.sommet-lien:active { transform: translateY(2px); }
+.sommet-lien:focus-visible { outline: 3px solid #ffbe5a; outline-offset: 3px; }
+.sommet-pyr { display: flex; flex-direction: column; align-items: center; gap: 3px; flex: none; }
+.sommet-pyr span { display: flex; gap: 3px; }
+.sommet-pyr i { width: 16px; height: 9px; border-radius: 2px; background: linear-gradient(180deg, #ffe3a1, #ffbe5a 40%, #f0892e); box-shadow: 0 0 8px rgba(255, 170, 70, .45); }
+.sommet-pyr i.haut { background: linear-gradient(180deg, #ffb3cc, #ff4f86 45%, #d62a63); box-shadow: 0 0 10px rgba(255, 79, 134, .55); }
+.sommet-lien b { font-size: 1.35rem; letter-spacing: .02em; text-transform: uppercase; color: #ffbe5a; }
+.sommet-lien b span { color: #ff4f86; }
+.sommet-lien .word-text small { color: rgba(243, 233, 216, .75); }
+
 /* --- Écoute en boucle --- */
 
 .listen-btn { background: linear-gradient(135deg, #16a34a, #0891b2); }
