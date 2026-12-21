@@ -1,8 +1,7 @@
 name: Mise en ligne (GitHub Pages)
 
-# L'app a besoin d'être servie en HTTPS : sans ça, les navigateurs coupent le
-# micro (donc le Studio voix) et le mode hors ligne. GitHub Pages fournit
-# l'HTTPS gratuitement, et l'app fonctionne telle quelle sous un sous-dossier.
+# Publie le jeu « Sommet ! » (dossier sommet/) en HTTPS sur GitHub Pages.
+# La racine du site renvoie vers le jeu.
 
 on:
   push:
@@ -30,55 +29,25 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Estampiller la version
-        # Le cache du service worker porte ce numéro : chaque mise en ligne
-        # repart donc d'un cache neuf, sans incrément manuel.
-        run: |
-          SHA=$(git rev-parse --short HEAD)
-          sed -i "s/const VERSION = 'dev'/const VERSION = '$SHA'/" sw.js
-          sed -i "s/export const VERSION = 'dev'/export const VERSION = '$SHA'/" js/version.js
-          echo "Version déployée : $SHA"
-          grep -n "VERSION = " sw.js js/version.js
-
-      - name: Vérifier que rien ne manque
+      - name: Préparer le site
         run: |
           set -e
-          for f in index.html styles.css sw.js manifest.webmanifest \
-                   icons/icon-192.png icons/icon-512.png icons/icon.svg; do
-            test -f "$f" || { echo "Fichier manquant : $f"; exit 1; }
-          done
-          # Tous les fichiers listés par le service worker doivent exister.
-          node -e "
-            const fs = require('fs');
-            const sw = fs.readFileSync('sw.js', 'utf8');
-            const liste = sw.match(/const ASSETS = \[([\s\S]*?)\]/)[1];
-            const fichiers = [...liste.matchAll(/'\.\/([^']+)'/g)].map((m) => m[1]);
-            const absents = fichiers.filter((f) => f && !fs.existsSync(f));
-            if (absents.length) { console.error('Absents du dépôt :', absents); process.exit(1); }
-            console.log(fichiers.length + ' fichiers mis en cache, tous présents');
-          "
-          # Empêche Jekyll de filtrer quoi que ce soit.
-          touch .nojekyll
-
-      - name: Vérifier que Pages est activé
-        # Le jeton du workflow peut publier, mais pas créer le site : seul le
-        # propriétaire du dépôt peut l'activer. Autant le dire clairement.
-        run: |
-          code=$(curl -s -o /dev/null -w '%{http_code}' \
-            -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" \
-            -H "Accept: application/vnd.github+json" \
-            "https://api.github.com/repos/${{ github.repository }}/pages")
-          if [ "$code" = "404" ]; then
-            echo "::error::GitHub Pages n'est pas encore activé sur ce dépôt. Réglages (Settings) → Pages → Source : choisir « GitHub Actions », puis relancer ce workflow. C'est à faire une seule fois."
-            exit 1
-          fi
-          echo "Pages est activé (HTTP $code), on peut publier."
+          mkdir -p _site
+          cp -r sommet _site/sommet
+          cat > _site/index.html <<'HTML'
+          <!DOCTYPE html>
+          <meta charset="utf-8">
+          <meta http-equiv="refresh" content="0; url=./sommet/">
+          <title>Sommet !</title>
+          <a href="./sommet/">Sommet !</a>
+          HTML
+          touch _site/.nojekyll
 
       - uses: actions/configure-pages@v5
 
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: _site
 
       - id: deploiement
         uses: actions/deploy-pages@v4
