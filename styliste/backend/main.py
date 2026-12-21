@@ -21,6 +21,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from . import stylist as S
+from . import tendances as T
 from .vinted_client import VintedClient, VintedErreur
 
 RACINE = Path(__file__).resolve().parent.parent
@@ -97,6 +98,30 @@ class ClientIn(BaseModel):
     etat_minimum: str = "Bon état"
     tailles_strictes: bool = True
     notes: str = ""
+    pointure: str | None = None
+    occasions: list[str] = []
+    tendances_aimees: list[str] = []
+    tendances_rejetees: list[str] = []
+
+
+class TenueIn(BaseModel):
+    tendance: str
+    budget: float | None = Field(None, gt=0, le=5000)
+    variante: int = Field(0, ge=0, le=50)
+    exclure: list[int] = []
+
+
+class AvisIn(BaseModel):
+    annonce: dict[str, Any]
+    avis: Literal["aime", "pas_aime", "retirer"]
+    raison: Literal["couleur", "style", "taille", "prix", "matiere", "autre"] | None = None
+
+
+class CommandeIn(BaseModel):
+    pieces: list["PieceIn"] = Field(min_length=1, max_length=12)
+    message: str = Field("", max_length=1000)
+    saison: Literal["hiver", "ete"] = "hiver"
+    occasion: str = "quotidien"
 
 
 class DemandeIn(BaseModel):
@@ -125,12 +150,12 @@ class BoxIn(BaseModel):
     demande: DemandeIn
     pieces: list[PieceIn]
     note: str = ""
-    statut: Literal["brouillon", "validee", "envoyee", "terminee"] = "brouillon"
+    statut: Literal["demandee", "brouillon", "validee", "envoyee", "terminee"] = "brouillon"
 
 
 class BoxMaj(BaseModel):
     note: str | None = None
-    statut: Literal["brouillon", "validee", "envoyee", "terminee"] | None = None
+    statut: Literal["demandee", "brouillon", "validee", "envoyee", "terminee"] | None = None
     pieces: list[PieceIn] | None = None
     retours: dict[str, Literal["garde", "renvoye", "aime", "pas_aime"]] | None = None
 
@@ -404,12 +429,104 @@ def exporter_tout(client_id: str | None = None):
 
 
 # ---------------------------------------------------------------------------
+# Parcours client : tendances, tenues, avis, commande
+# ---------------------------------------------------------------------------
+
+CommandeIn.model_rebuild()
+
+
+@app.get("/api/tendances")
+def lister_tendances(saison: str | None = None, genre: Genre = "femme"):
+    return [T.public(t, genre) for t in T.TENDANCES
+            if T.pour_genre(t, genre) and (not saison or saison in t["saisons"])]
+
+
+@app.get("/api/clients/{cid}/tendances")
+def tendances_cliente(cid: str, saison: Literal["hiver", "ete"] = "hiver", occasion: str | None = None):
+    _, profil = _profil(cid)
+    return S.classer_tendances(profil, saison, occasion)
+
+
+@app.post("/api/clients/{cid}/tenue")
+def tenue(cid: str, t: TenueIn):
+    if t.tendance not in T.PAR_ID:
+        raise HTTPException(404, "Tendance inconnue")
+    _, profil = _profil(cid)
+    debut = time.time()
+    out = _vinted_ou_503(S.composer_tenue, _chercher, profil, t.tendance, t.budget, t.exclure, t.variante)
+    out["duree"] = round(time.time() - debut, 1)
+    return out
+
+
+SEUIL_APPRENTISSAGE = 2  # deux signaux concordants avant de modifier le profil
+
+
+@app.post("/api/clients/{cid}/avis")
+def avis(cid: str, a: AvisIn):
+    """Un « j'aime » ou un « pas pour moi » sur une pièce affine le profil."""
+    annonce = a.annonce
+    if not isinstance(annonce.get("id"), int):
+        raise HTTPException(422, "Annonce sans identifiant")
+    with clients.verrou:
+        toutes = clients.lire()
+        c = toutes.get(cid)
+        if not c:
+            raise HTTPException(404, "Cliente introuvable")
+        favoris = [f for f in c.get("favoris", []) if f["id"] != annonce["id"]]
+        rejetees = [i for i in c.get("annonces_rejetees", []) if i != annonce["id"]]
+        app_ = c.setdefault("apprentissage", {"couleurs": {}, "marques": {}, "raisons": {}})
+        couleur = (annonce.get("couleurs") or [None])[0]
+        marque = annonce.get("marque")
+        if a.avis == "aime":
+            favoris.insert(0, {k: annonce.get(k) for k in ("id", "titre", "prix", "prix_total", "url", "image", "taille", "marque", "etat", "couleurs")})
+            if couleur:
+                n = app_["couleurs"][couleur] = app_["couleurs"].get(couleur, 0) + 1
+                if n >= SEUIL_APPRENTISSAGE and couleur not in c["couleurs_aimees"] and couleur not in c["couleurs_evitees"]:
+                    c["couleurs_aimees"].append(couleur)
+            if marque:
+                n = app_["marques"][marque] = app_["marques"].get(marque, 0) + 1
+                if n >= SEUIL_APPRENTISSAGE and marque not in c["marques_aimees"]:
+                    c["marques_aimees"].append(marque)
+        elif a.avis == "pas_aime":
+            rejetees.append(annonce["id"])
+            if a.raison:
+                app_["raisons"][a.raison] = app_["raisons"].get(a.raison, 0) + 1
+            if a.raison == "couleur" and couleur:
+                n = app_["couleurs"][couleur] = app_["couleurs"].get(couleur, 0) - 1
+                if n <= -SEUIL_APPRENTISSAGE and couleur not in c["couleurs_evitees"]:
+                    c["couleurs_evitees"].append(couleur)
+                    if couleur in c["couleurs_aimees"]:
+                        c["couleurs_aimees"].remove(couleur)
+        c["favoris"] = favoris[:200]
+        c["annonces_rejetees"] = rejetees[-1000:]
+        toutes[cid] = c
+        clients.ecrire(toutes)
+    return c
+
+
+@app.post("/api/clients/{cid}/commande", status_code=201)
+def commande(cid: str, cmd: CommandeIn):
+    """La cliente envoie sa sélection : elle arrive dans le back-office comme box à valider."""
+    pieces = [p for p in cmd.pieces if p.annonce]
+    if not pieces:
+        raise HTTPException(422, "Aucune pièce dans la box")
+    note = f"Message de la cliente : {cmd.message.strip()}" if cmd.message.strip() else ""
+    return enregistrer_box(BoxIn(client_id=cid, demande=DemandeIn(saison=cmd.saison, occasion=cmd.occasion),
+                                 pieces=[p.model_dump() for p in pieces], note=note, statut="demandee"))
+
+
+# ---------------------------------------------------------------------------
 # Interface
 # ---------------------------------------------------------------------------
 
 @app.get("/")
 def accueil():
     return FileResponse(STATIC / "index.html")
+
+
+@app.get("/atelier")
+def atelier():
+    return FileResponse(STATIC / "atelier.html")
 
 
 app.mount("/static", StaticFiles(directory=STATIC), name="static")

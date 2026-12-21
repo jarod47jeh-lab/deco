@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atelier styliste</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Manrope:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="/static/style.css">
+<script defer src="/static/vendor/alpine-3.14.1.min.js"></script>
+<script src="/static/app.js"></script>
+</head>
+<body x-data="atelier()" x-init="demarrer()">
+
+<header class="barre">
+  <a class="logo" href="#" @click.prevent="client = null; onglet = 'composer'">Atelier<span>.</span></a>
+  <p class="sous">Back-office styliste · sélections de seconde main Vinted</p>
+  <a class="lien-client" href="/">Espace client</a>
+  <div class="etat-vinted" :class="sante.erreur ? 'ko' : 'ok'" x-text="sante.texte"></div>
+</header>
+
+<div class="cadre">
+  <!-- Clientes -->
+  <aside class="clientes">
+    <div class="tete">
+      <h2>Clientes</h2>
+      <button class="btn petit" @click="nouvelleCliente()">Nouvelle</button>
+    </div>
+    <input class="champ" type="search" id="filtre-clientes" placeholder="Rechercher une cliente" x-model="filtre">
+    <ul>
+      <template x-for="c in clientesFiltrees()" :key="c.id">
+        <li>
+          <button class="ligne-cliente" :class="client && client.id === c.id && 'actif'" @click="ouvrir(c)">
+            <span class="pastille" x-text="initiales(c.nom)"></span>
+            <span class="infos">
+              <strong x-text="c.nom"></strong>
+              <small x-text="resumeCliente(c)"></small>
+            </span>
+            <span class="compte" x-show="c.nb_boxes" x-text="c.nb_boxes"></span>
+          </button>
+        </li>
+      </template>
+    </ul>
+    <p class="vide" x-show="!clientes.length">Aucune cliente pour l'instant.</p>
+    <a class="lien-export" href="/api/export.csv">Exporter toutes les box (CSV)</a>
+  </aside>
+
+  <main class="zone">
+    <!-- Accueil -->
+    <section class="accueil" x-show="!client">
+      <h1>Choisissez une cliente pour composer sa box.</h1>
+      <p>Le moteur lit son profil (morphologie, tailles, styles, couleurs, budget), cherche sur Vinted une pièce par emplacement, écarte ce qui ne va pas et classe le reste. Vous gardez la main : remplacer, écarter, chercher autre chose, écrire la note.</p>
+      <ol class="etapes">
+        <li><strong>Profil</strong><span>Tailles, silhouette, goûts et limites</span></li>
+        <li><strong>Génération</strong><span>Cinq pièces assorties, dans le budget</span></li>
+        <li><strong>Retouches</strong><span>Alternatives et recherche libre</span></li>
+        <li><strong>Envoi</strong><span>Box enregistrée, export CSV pour l'achat</span></li>
+      </ol>
+    </section>
+
+    <section x-show="client" x-cloak>
+      <div class="titre-cliente">
+        <div>
+          <h1 x-text="client?.nom"></h1>
+          <p x-text="client && resumeCliente(client)"></p>
+        </div>
+        <nav class="onglets">
+          <button :class="onglet === 'composer' && 'actif'" @click="onglet = 'composer'">Composer</button>
+          <button :class="onglet === 'profil' && 'actif'" @click="onglet = 'profil'">Profil</button>
+          <button :class="onglet === 'historique' && 'actif'" @click="onglet = 'historique'; chargerBoxes()">Historique <span x-show="boxesCliente.length" x-text="'(' + boxesCliente.length + ')'"></span></button>
+        </nav>
+      </div>
+
+      <!-- Composer -->
+      <div x-show="onglet === 'composer'">
+        <form class="demande" @submit.prevent="generer()">
+          <label>Saison
+            <select id="d-saison" x-model="demande.saison">
+              <template x-for="(v, k) in meta.saisons" :key="k"><option :value="k" x-text="v" :selected="k === demande.saison"></option></template>
+            </select>
+          </label>
+          <label>Occasion
+            <select id="d-occasion" x-model="demande.occasion">
+              <template x-for="(v, k) in meta.occasions" :key="k"><option :value="k" x-text="v" :selected="k === demande.occasion"></option></template>
+            </select>
+          </label>
+          <label>Budget de la box (€)
+            <input id="d-budget" type="number" min="10" step="5" x-model.number="demande.budget" :placeholder="client?.budget_box">
+          </label>
+          <fieldset class="emplacements">
+            <legend>Pièces</legend>
+            <template x-for="(cle, i) in demande.emplacements" :key="i">
+              <span class="jeton">
+                <span x-text="meta.emplacements?.[cle]"></span>
+                <button type="button" aria-label="Retirer" @click="demande.emplacements.splice(i, 1)">×</button>
+              </span>
+            </template>
+            <select id="d-ajout" @change="if ($event.target.value) { demande.emplacements.push($event.target.value); $event.target.value = '' }">
+              <option value="">Ajouter…</option>
+              <template x-for="(v, k) in meta.emplacements" :key="k"><option :value="k" x-text="v"></option></template>
+            </select>
+            <button type="button" class="lien" @click="demande.emplacements = [...(meta.gabarits?.[demande.saison] || [])]">Modèle de saison</button>
+          </fieldset>
+          <button class="btn" type="submit" :disabled="chargement || !demande.emplacements.length">
+            <span x-show="!chargement">Générer la box</span>
+            <span x-show="chargement">Recherche sur Vinted…</span>
+          </button>
+        </form>
+
+        <p class="erreur" x-show="erreur" x-text="erreur"></p>
+
+        <div class="attente" x-show="chargement">
+          <div class="barre-attente"><span :style="`width:${progression}%`"></span></div>
+          <p>Une recherche par pièce, espacées d'une seconde pour ménager Vinted. Les résultats sont gardés 30 minutes.</p>
+        </div>
+
+        <template x-if="box && !chargement">
+          <div>
+            <div class="bilan">
+              <div>
+                <span class="chiffre" x-text="euros(totalBox())"></span>
+                <span class="legende" x-text="`sur ${euros(budgetBox())} de budget · ${box.emplacements.filter(e => e.choix).length} pièce(s)`"></span>
+              </div>
+              <div class="jauge" :class="totalBox() > budgetBox() && 'depasse'"><span :style="`width:${Math.min(100, totalBox() / budgetBox() * 100)}%`"></span></div>
+              <p class="conseil" x-show="box.conseil_morpho" x-text="'Silhouette ' + client.morphologie + ' · ' + box.conseil_morpho"></p>
+            </div>
+
+            <div class="pieces">
+              <template x-for="(e, i) in box.emplacements" :key="i">
+                <article class="piece">
+                  <header>
+                    <span class="emp" x-text="e.libelle"></span>
+                    <span class="req" x-text="e.requete"></span>
+                  </header>
+                  <template x-if="e.choix">
+                    <div class="fiche">
+                      <a :href="e.choix.url" target="_blank" rel="noopener" class="photo">
+                        <img :src="e.choix.image" :alt="e.choix.titre" loading="lazy" referrerpolicy="no-referrer">
+                      </a>
+                      <h3 x-text="e.choix.titre"></h3>
+                      <p class="meta">
+                        <span x-text="e.choix.marque || 'Sans marque'"></span> ·
+                        <span x-text="'Taille ' + (e.choix.taille || '?')"></span>
+                      </p>
+                      <p class="meta" x-text="e.choix.etat"></p>
+                      <p class="prix"><strong x-text="euros(e.choix.prix_total)"></strong> <small x-text="'dont protection ' + euros(e.choix.prix_total - e.choix.prix)"></small></p>
+                      <ul class="raisons">
+                        <template x-for="r in e.choix.raisons" :key="r"><li x-text="r"></li></template>
+                      </ul>
+                    </div>
+                  </template>
+                  <div class="manque" x-show="!e.choix">
+                    <p>Rien de satisfaisant.</p>
+                    <p class="petit" x-text="motifs(e)"></p>
+                  </div>
+                  <div class="actions">
+                    <button class="btn clair petit" @click="ecarter(i)" x-show="e.choix">Écarter</button>
+                    <button class="btn clair petit" @click="e.ouvert = !e.ouvert" x-text="`Alternatives (${e.alternatives.length})`"></button>
+                    <button class="btn clair petit" @click="ouvrirRecherche(i)">Chercher</button>
+                    <a class="btn clair petit" :href="e.choix?.url" target="_blank" rel="noopener" x-show="e.choix">Vinted</a>
+                  </div>
+                  <div class="alternatives" x-show="e.ouvert">
+                    <template x-for="(a, j) in e.alternatives" :key="a.id">
+                      <button class="alt" @click="choisir(i, j)" :title="a.titre">
+                        <img :src="a.image" :alt="a.titre" loading="lazy" referrerpolicy="no-referrer">
+                        <span x-text="euros(a.prix_total)"></span>
+                        <small x-text="a.taille || ''"></small>
+                      </button>
+                    </template>
+                    <p class="petit" x-show="!e.alternatives.length">Plus d'alternative : lancez une recherche.</p>
+                  </div>
+                </article>
+              </template>
+            </div>
+
+            <div class="note">
+              <label for="note">Note pour la cliente</label>
+              <textarea id="note" rows="7" x-model="box.note"></textarea>
+              <div class="boutons">
+                <button class="btn" @click="enregistrer('validee')" :disabled="!box.emplacements.some(e => e.choix)">Valider la box</button>
+                <button class="btn clair" @click="enregistrer('brouillon')">Garder en brouillon</button>
+                <span class="ok" x-show="message" x-text="message"></span>
+              </div>
+            </div>
+          </div>
+        </template>
+      </div>
+
+      <!-- Profil -->
+      <form class="profil" x-show="onglet === 'profil'" @submit.prevent="sauverCliente()">
+        <div class="grille">
+          <label>Nom<input id="p-nom" class="champ" x-model="form.nom" required></label>
+          <label>Rayon
+            <select id="p-genre" x-model="form.genre">
+              <option value="femme">Femme</option><option value="homme">Homme</option>
+            </select>
+          </label>
+          <label>Silhouette
+            <select id="p-morpho" x-model="form.morphologie">
+              <option value="">Non renseignée</option>
+              <template x-for="(v, k) in meta.morphologies?.[form.genre]" :key="k"><option :value="k" x-text="v" :selected="k === form.morphologie"></option></template>
+            </select>
+          </label>
+          <label>Taille haut<input id="p-th" class="champ" x-model="form.taille_haut" placeholder="M"></label>
+          <label>Taille bas<input id="p-tb" class="champ" x-model="form.taille_bas" placeholder="38"></label>
+          <label>Pointure<input id="p-pointure" class="champ" x-model="form.pointure" placeholder="38"></label>
+          <label>Budget par box (€)<input id="p-budget" class="champ" type="number" min="10" step="5" x-model.number="form.budget_box"></label>
+          <label>État minimum
+            <select id="p-etat" x-model="form.etat_minimum">
+              <template x-for="e in meta.etats" :key="e"><option :value="e" x-text="e" :selected="e === form.etat_minimum"></option></template>
+            </select>
+          </label>
+          <label class="case"><input id="p-strict" type="checkbox" x-model="form.tailles_strictes"> Écarter les autres tailles</label>
+        </div>
+
+        <h3>Styles</h3>
+        <div class="puces">
+          <template x-for="(v, k) in meta.styles" :key="k">
+            <button type="button" class="puce" :class="form.styles.includes(k) && 'on'" @click="basculer(form.styles, k)" x-text="v"></button>
+          </template>
+        </div>
+
+        <h3>Couleurs <small>un clic : aimée, deux : à éviter, trois : neutre</small></h3>
+        <div class="puces">
+          <template x-for="(c, k) in meta.couleurs" :key="k">
+            <button type="button" class="puce couleur" :class="etatCouleur(k)" @click="cycleCouleur(k)">
+              <i :style="`background:${c.hex}`"></i><span x-text="k"></span>
+            </button>
+          </template>
+        </div>
+
+        <div class="grille">
+          <label>Mots à éviter <small>séparés par des virgules</small><input id="p-mots" class="champ" :value="form.mots_evites.join(', ')" @change="form.mots_evites = liste($event.target.value)" placeholder="slim, crop, polyester"></label>
+          <label>Marques aimées<input id="p-marques" class="champ" :value="form.marques_aimees.join(', ')" @change="form.marques_aimees = liste($event.target.value)" placeholder="Sézane, Maje"></label>
+        </div>
+        <label>Notes<textarea id="p-notes" rows="3" x-model="form.notes"></textarea></label>
+        <div class="boutons">
+          <button class="btn" type="submit">Enregistrer le profil</button>
+          <button class="btn clair" type="button" x-show="form.id" @click="supprimerCliente()">Supprimer la cliente</button>
+          <span class="ok" x-show="message" x-text="message"></span>
+        </div>
+      </form>
+
+      <!-- Historique -->
+      <div class="historique" x-show="onglet === 'historique'">
+        <p class="vide" x-show="!boxesCliente.length">Aucune box enregistrée pour cette cliente.</p>
+        <template x-for="b in boxesCliente" :key="b.id">
+          <article class="box-hist">
+            <header>
+              <div>
+                <strong x-text="dateFr(b.cree_le)"></strong>
+                <span x-text="`${meta.saisons?.[b.demande.saison]} · ${meta.occasions?.[b.demande.occasion]} · ${euros(b.total)}`"></span>
+              </div>
+              <select :id="'statut-' + b.id" @change="majBox(b, { statut: $event.target.value })">
+                <template x-for="s in statuts" :key="s[0]"><option :value="s[0]" x-text="s[1]" :selected="s[0] === b.statut"></option></template>
+              </select>
+            </header>
+            <div class="vignettes">
+              <template x-for="p in b.pieces.filter(p => p.annonce)" :key="p.annonce.id">
+                <div class="vignette">
+                  <a :href="p.annonce.url" target="_blank" rel="noopener"><img :src="p.annonce.image" :alt="p.annonce.titre" loading="lazy" referrerpolicy="no-referrer"></a>
+                  <small x-text="p.libelle + ' · ' + euros(p.annonce.prix_total)"></small>
+                  <div class="retour">
+                    <button :class="b.retours[p.annonce.id] === 'garde' && 'on'" @click="majBox(b, { retours: { [p.annonce.id]: 'garde' } })">Gardé</button>
+                    <button :class="b.retours[p.annonce.id] === 'renvoye' && 'on'" @click="majBox(b, { retours: { [p.annonce.id]: 'renvoye' } })">Renvoyé</button>
+                  </div>
+                </div>
+              </template>
+            </div>
+            <details><summary>Note envoyée</summary><pre x-text="b.note"></pre></details>
+            <div class="boutons">
+              <a class="btn clair petit" :href="`/api/boxes/${b.id}/export.csv`">Export CSV</a>
+              <button class="btn clair petit" @click="supprimerBox(b)">Supprimer</button>
+            </div>
+          </article>
+        </template>
+        <a class="btn clair" x-show="boxesCliente.length" :href="`/api/export.csv?client_id=${client?.id}`">Exporter toutes ses box</a>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- Recherche libre -->
+<div class="voile" x-show="recherche.ouvert" x-cloak @keydown.escape.window="recherche.ouvert = false" @click.self="recherche.ouvert = false">
+  <div class="modale" role="dialog" aria-modal="true" aria-labelledby="titre-recherche">
+    <header>
+      <h2 id="titre-recherche" x-text="'Chercher : ' + (box?.emplacements[recherche.index]?.libelle || '')"></h2>
+      <button class="fermer" aria-label="Fermer" @click="recherche.ouvert = false">×</button>
+    </header>
+    <form @submit.prevent="lancerRecherche()" class="ligne">
+      <input id="r-texte" class="champ" x-model="recherche.texte" placeholder="robe portefeuille vert" required minlength="2">
+      <input id="r-budget" class="champ court" type="number" min="1" x-model.number="recherche.budget" placeholder="€ max">
+      <button class="btn" :disabled="recherche.chargement" x-text="recherche.chargement ? 'Recherche…' : 'Chercher'"></button>
+    </form>
+    <p class="erreur" x-show="recherche.erreur" x-text="recherche.erreur"></p>
+    <div class="resultats">
+      <template x-for="a in recherche.resultats" :key="a.id">
+        <button class="resultat" :class="a.exclu && 'exclu'" @click="!a.exclu && prendre(a)" :disabled="!!a.exclu">
+          <img :src="a.image" :alt="a.titre" loading="lazy" referrerpolicy="no-referrer">
+          <strong x-text="euros(a.prix_total)"></strong>
+          <span x-text="a.titre"></span>
+          <small x-text="a.exclu || ((a.taille || '?') + ' · ' + (a.etat || ''))"></small>
+        </button>
+      </template>
+    </div>
+  </div>
+</div>
+</body>
+</html>

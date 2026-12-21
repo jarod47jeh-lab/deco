@@ -30,6 +30,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .logo { font-family: Fraunces, Georgia, serif; font-size: 28px; font-weight: 600; color: inherit; text-decoration: none; }
 .logo span { color: var(--terra); }
 .sous { margin: 0; opacity: .75; font-size: 14px; flex: 1; }
+.lien-client { color: inherit; font-size: 14px; }
 .etat-vinted { font-size: 13px; padding: 6px 12px; border-radius: 99px; border: 1px solid currentColor; opacity: .85; }
 .etat-vinted.ko { color: var(--terra); opacity: 1; }
 
@@ -113,7 +114,7 @@ legend { font-weight: 600; font-size: 14px; margin-bottom: 6px; }
 .req { font-size: 13px; color: var(--doux); }
 .fiche { display: grid; gap: 4px; }
 .photo { display: block; aspect-ratio: 310 / 430; border-radius: 10px; overflow: hidden; background: var(--ligne); margin-bottom: 6px; }
-.photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.photo img { width: 100%; height: 100%; object-fit: cover; display: block; color: transparent; }
 .fiche h3 { font-family: Manrope, sans-serif; font-size: 15px; font-weight: 700; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .meta { margin: 0; font-size: 14px; color: var(--doux); }
 .prix { margin: 4px 0 0; font-size: 18px; }

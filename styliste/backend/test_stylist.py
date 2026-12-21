@@ -119,3 +119,42 @@ def test_exclure_les_annonces_deja_proposees():
     d = S.Demande(emplacements=["haut"], exclure=[stock[0]["id"]])
     box = S.composer_box(ch, profil(), d)
     assert box["emplacements"][0]["choix"]["id"] == stock[1]["id"]
+
+
+def test_pointure():
+    assert S.pointure_compatible("EU 38", "38") is True
+    assert S.pointure_compatible("38,5", "38") is True
+    assert S.pointure_compatible("40", "38") is False
+    assert S.pointure_compatible("M", "38") is None
+
+
+def test_tendances_classees_selon_le_profil():
+    p = profil(styles=["rock"], couleurs_aimees=["noir"], couleurs_evitees=[])
+    ids = [t["id"] for t in S.classer_tendances(p, "hiver")]
+    assert ids[0] == "cuir-rock"
+    assert "mariniere" not in ids  # tendance d'été
+    rejet = S.classer_tendances(profil(styles=["rock"], tendances_rejetees=["cuir-rock"]), "hiver")
+    assert "cuir-rock" not in [t["id"] for t in rejet]
+    soiree = S.classer_tendances(profil(styles=["casual"]), "hiver", "soiree")
+    assert soiree[0]["id"] == "soiree-satin"
+
+
+def test_composer_tenue_complete():
+    stock = [
+        annonce("Chemise en jean", 20), annonce("Jean flare", 30, taille="40"), annonce("Jean bootcut", 25, taille="40"),
+        annonce("Veste daim camel", 40), annonce("Santiags camel", 35, taille="38"), annonce("Santiags", 30, taille="41"),
+        annonce("Ceinture boucle western", 12, taille=None), annonce("Bottes western", 30, taille="38"),
+    ]
+    p = profil(styles=["boheme"], pointure="38", annonces_rejetees=[stock[1]["id"]])
+    t = S.composer_tenue(faux_vinted(stock), p, "western", budget=200)
+    choix = {x["cle"]: x["choix"] for x in t["pieces"]}
+    assert all(choix.values())
+    assert choix["bas"]["titre"] == "Jean bootcut"  # le jean flare a été rejeté
+    assert choix["chaussures"]["taille"] == "38"
+    assert t["tendance"]["id"] == "western"
+
+
+def test_piece_hors_emplacement_ecartee():
+    e = S.Emplacement("haut", "chemise en jean", "casual", 40, "M")
+    assert S.noter(annonce("Robe chemise en jean"), profil(), e, S.Demande())["exclu"].startswith("Pas un haut")
+    assert S.noter(annonce("Chemise en jean"), profil(), e, S.Demande())["exclu"] is None

@@ -231,6 +231,17 @@ LIBELLES_EMPLACEMENTS = {
     "dessus": "Pièce de dessus", "chaussures": "Chaussures", "accessoire": "Accessoire",
 }
 
+# Mots qui trahissent une autre pièce que celle de l'emplacement.
+HORS_EMPLACEMENT = {
+    "haut": ["robe", "jupe", "combinaison", "pantalon", "short", "manteau", "lot "],
+    "maille": ["robe", "jupe", "pantalon", "lot "],
+    "bas": ["robe", "veste", "chemise", "blouse", "pull", "lot "],
+    "robe": ["lot "],
+    "dessus": ["robe", "jupe", "pantalon", "lot "],
+    "chaussures": ["lot ", "chaussettes", "semelles"],
+    "accessoire": ["lot "],
+}
+
 # Part du budget de la box allouée à chaque emplacement (normalisée ensuite).
 POIDS_BUDGET = {"haut": 1.0, "maille": 1.3, "bas": 1.3, "robe": 1.6, "dessus": 2.2, "chaussures": 1.6, "accessoire": 0.7}
 
@@ -272,6 +283,11 @@ class Profil:
     budget_box: float = 120.0
     etat_minimum: str = "Bon état"
     tailles_strictes: bool = True
+    pointure: str | None = None
+    occasions: list[str] = field(default_factory=list)
+    tendances_aimees: list[str] = field(default_factory=list)
+    tendances_rejetees: list[str] = field(default_factory=list)
+    annonces_rejetees: list[int] = field(default_factory=list)
 
     @classmethod
     def depuis(cls, d: dict[str, Any]) -> "Profil":
@@ -326,6 +342,21 @@ def taille_compatible(taille_annonce: str | None, voulue: str | None, genre: str
     if any(m.startswith("W") for m in morceaux):
         return None
     return bool(morceaux & voulus)
+
+
+def pointure_compatible(taille_annonce: str | None, pointure: str | None) -> bool | None:
+    """Compare une pointure : '38', 'EU 38', '38,5' ; demi-pointure tolérée."""
+    if not pointure or not taille_annonce:
+        return None
+    try:
+        voulue = float(str(pointure).replace(",", "."))
+    except ValueError:
+        return None
+    nombres = [float(n.replace(",", ".")) for n in re.findall(r"\d+(?:[.,]5)?", taille_annonce)]
+    nombres = [n for n in nombres if 15 <= n <= 50]
+    if not nombres:
+        return None
+    return any(abs(n - voulue) <= 0.5 for n in nombres)
 
 
 def couleurs_du_titre(titre_norm: str) -> list[str]:
@@ -422,7 +453,7 @@ def planifier(profil: Profil, demande: Demande) -> list[Emplacement]:
         couleur = None
         if couleurs and cle not in ("bas",):
             couleur = couleurs[i % len(couleurs)]
-        taille = profil.taille_bas if cle == "bas" else (None if cle in ("accessoire", "chaussures") else profil.taille_haut)
+        taille = _taille_pour(profil, cle)
         plan.append(Emplacement(cle, req, style, round(budget_total * POIDS_BUDGET[cle] / poids, 2), taille, couleur))
     return plan
 
@@ -445,6 +476,13 @@ def noter(annonce: dict[str, Any], profil: Profil, e: Emplacement, demande: Dema
     if annonce.get("id") in demande.exclure:
         exclu = "Déjà proposée ou écartée"
 
+    # Une annonce d'un autre type de pièce que l'emplacement (une robe chemise
+    # proposée comme haut, par exemple) est écartée.
+    for m in HORS_EMPLACEMENT.get(e.cle, []):
+        if _contient(titre, m):
+            exclu = exclu or f"Pas un {LIBELLES_EMPLACEMENTS[e.cle].lower()} ({m})"
+            break
+
     for m in profil.mots_evites:
         if m and _contient(titre, normaliser(m)):
             exclu = exclu or f"Contient « {m} »"
@@ -464,7 +502,10 @@ def noter(annonce: dict[str, Any], profil: Profil, e: Emplacement, demande: Dema
     elif not couleurs and teinte in profil.couleurs_evitees:
         score -= 1.5
 
-    compat = taille_compatible(annonce.get("taille"), e.taille, profil.genre)
+    if e.cle == "chaussures":
+        compat = pointure_compatible(annonce.get("taille"), e.taille)
+    else:
+        compat = taille_compatible(annonce.get("taille"), e.taille, profil.genre)
     if compat is True:
         score += 3
         raisons.append(f"Taille {annonce.get('taille')} : la sienne")
@@ -639,7 +680,114 @@ def rediger_note(profil: Profil, demande: Demande, choisis: list[dict[str, Any]]
 def rechercher_pour(chercher: Recherche, profil: Profil, texte: str, emplacement: str = "haut",
                     budget: float | None = None, exclure: Iterable[int] = ()) -> list[dict[str, Any]]:
     """Recherche libre de la styliste, notée pour une cliente."""
-    taille = profil.taille_bas if emplacement == "bas" else (None if emplacement in ("accessoire", "chaussures") else profil.taille_haut)
+    taille = _taille_pour(profil, emplacement)
     e = Emplacement(emplacement, texte, "", budget or profil.budget_box, taille)
     d = Demande(exclure=list(exclure))
     return chercher_emplacement(chercher, profil, e, d)
+
+
+# ---------------------------------------------------------------------------
+# Tenues tendances (parcours client)
+# ---------------------------------------------------------------------------
+
+from . import tendances as T  # noqa: E402
+
+
+def classer_tendances(profil: Profil, saison: str, occasion: str | None = None) -> list[dict[str, Any]]:
+    """Tendances de la saison, des plus proches du profil aux plus lointaines."""
+    out = []
+    for t in T.TENDANCES:
+        if saison not in t["saisons"] or not T.pour_genre(t, profil.genre):
+            continue
+        if t["id"] in profil.tendances_rejetees:
+            continue
+        raisons = []
+        communs = [s for s in t["styles"] if s in profil.styles]
+        score = 3.0 * len(communs) + (1.5 if communs and communs[0] == t["styles"][0] else 0)
+        score += 2.0 * len(communs) / len(t["styles"])  # tendance entièrement dans son style
+        if communs:
+            raisons.append("Ton style " + " et ".join(STYLES[s].lower() for s in communs[:2]))
+        if t["id"] in profil.tendances_aimees:
+            score += 4
+            raisons.append("Tu l'as aimée dans le questionnaire")
+        aimees = [c for c in t["palette"] if c in profil.couleurs_aimees]
+        evitees = [c for c in t["palette"] if c in profil.couleurs_evitees]
+        score += 1.2 * len(aimees) - 2.5 * len(evitees)
+        if aimees:
+            raisons.append("Tes couleurs : " + ", ".join(aimees[:2]))
+        occ = t.get("occasions", [])
+        if occasion and occasion in occ:
+            score += 8
+            raisons.append("Pour " + OCCASIONS.get(occasion, occasion).lower())
+        elif occ and occasion not in occ:
+            score -= 3
+        elif occasion and set(t["styles"]) & set(OCCASION_STYLES.get(occasion, [])):
+            score += 2
+        out.append({**T.public(t, profil.genre), "score": round(score, 2), "raisons": raisons})
+    return sorted(out, key=lambda x: -x["score"])
+
+
+def _taille_pour(profil: Profil, cle: str) -> str | None:
+    if cle == "bas":
+        return profil.taille_bas
+    if cle == "chaussures":
+        return profil.pointure
+    if cle == "accessoire":
+        return None
+    return profil.taille_haut
+
+
+def composer_tenue(chercher: Recherche, profil: Profil, tendance_id: str, budget: float | None = None,
+                   exclure: Iterable[int] = (), variante: int = 0, nb_alternatives: int = 6) -> dict[str, Any]:
+    """Remplit une tendance avec des annonces : une pièce par emplacement, assorties."""
+    t = T.PAR_ID[tendance_id]
+    pieces = T.pour_genre(t, profil.genre)
+    budget = budget or profil.budget_box
+    poids = sum(POIDS_BUDGET[c] for c, _ in pieces)
+    exclus = set(exclure) | set(profil.annonces_rejetees)
+    demande = Demande(exclure=list(exclus))
+    choisis: list[dict[str, Any]] = []
+    sortie = []
+    for i, (cle, requetes) in enumerate(pieces):
+        possibles = [q for q in requetes if not any(_contient(normaliser(q), normaliser(m)) for m in profil.mots_evites)] or requetes
+        depart = (variante + i) % len(possibles)
+        # On commence par la requête de la variante ; si elle ne donne rien de
+        # portable, on essaie les autres pièces possibles de la tendance.
+        for k in range(len(possibles)):
+            req = possibles[(depart + k) % len(possibles)]
+            e = Emplacement(cle, req, t["styles"][0], round(budget * POIDS_BUDGET[cle] / poids, 2), _taille_pour(profil, cle))
+            annonces = chercher_emplacement(chercher, profil, e, demande)
+            valides = [a for a in annonces if not a["exclu"] and a["id"] not in exclus]
+            if valides:
+                break
+        for a in valides:
+            bonus = 1.0 if any(c in t["palette"] for c in a.get("couleurs") or []) else 0.0
+            a["score_box"] = round(a["score"] + bonus + harmonie(choisis, a), 2)
+        valides.sort(key=lambda a: -a["score_box"])
+        choix = valides[0] if valides else None
+        if choix:
+            choisis.append(choix)
+            exclus.add(choix["id"])
+        sortie.append({
+            "cle": cle, "libelle": LIBELLES_EMPLACEMENTS[cle], "requete": req, "budget": e.budget, "taille": e.taille,
+            "choix": choix, "alternatives": valides[1:1 + nb_alternatives],
+            "nb_trouves": len(annonces), "motifs_exclusion": _motifs(annonces),
+        })
+    regle = REGLES_MORPHO.get(profil.morphologie or "")
+    return {
+        "tendance": T.public(t, profil.genre),
+        "pieces": sortie,
+        "total": round(sum(c["prix_total"] for c in choisis), 2),
+        "budget": budget,
+        "conseil": conseil_tenue(profil, t, choisis, regle),
+    }
+
+
+def conseil_tenue(profil: Profil, t: dict[str, Any], choisis: list[dict[str, Any]], regle: dict[str, Any] | None) -> str:
+    lignes = [t["accroche"]]
+    if regle:
+        lignes.append(regle["conseil"])
+    neutres = [c for c in t["palette"] if COULEURS.get(c, {}).get("neutre")]
+    if neutres:
+        lignes.append(f"Base de la tenue : {', '.join(neutres[:3])}. Une seule pièce forte à la fois.")
+    return " ".join(lignes)

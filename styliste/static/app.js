@@ -17,7 +17,7 @@ const api = async (chemin, options = {}) => {
 const profilVide = () => ({
   nom: '', genre: 'femme', morphologie: '', taille_haut: 'M', taille_bas: '38',
   styles: ['casual'], couleurs_aimees: [], couleurs_evitees: [], mots_evites: [], marques_aimees: [],
-  budget_box: 120, etat_minimum: 'Bon état', tailles_strictes: true, notes: '',
+  budget_box: 120, etat_minimum: 'Bon état', tailles_strictes: true, notes: '', pointure: '',
 });
 
 function atelier() {
@@ -28,7 +28,7 @@ function atelier() {
     box: null, chargement: false, progression: 0, erreur: '', message: '',
     sante: { texte: 'Vinted : en attente', erreur: false },
     recherche: { ouvert: false, index: 0, texte: '', budget: null, resultats: [], chargement: false, erreur: '' },
-    statuts: [['brouillon', 'Brouillon'], ['validee', 'Validée'], ['envoyee', 'Envoyée'], ['terminee', 'Retours reçus']],
+    statuts: [['demandee', 'Demandée par la cliente'], ['brouillon', 'Brouillon'], ['validee', 'Validée'], ['envoyee', 'Envoyée'], ['terminee', 'Retours reçus']],
 
     async demarrer() {
       this.meta = await api('/api/meta');
