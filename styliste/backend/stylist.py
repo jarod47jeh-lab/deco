@@ -242,6 +242,10 @@ HORS_EMPLACEMENT = {
     "accessoire": ["lot "],
 }
 
+# Mots dont l'un doit figurer dans le titre (une « robe pull » cherchée ne doit pas
+# ramener un pull).
+REQUIS_EMPLACEMENT = {"robe": ["robe", "combinaison", "combi"]}
+
 # Part du budget de la box allouée à chaque emplacement (normalisée ensuite).
 POIDS_BUDGET = {"haut": 1.0, "maille": 1.3, "bas": 1.3, "robe": 1.6, "dessus": 2.2, "chaussures": 1.6, "accessoire": 0.7}
 
@@ -482,6 +486,9 @@ def noter(annonce: dict[str, Any], profil: Profil, e: Emplacement, demande: Dema
         if _contient(titre, m):
             exclu = exclu or f"Pas un {LIBELLES_EMPLACEMENTS[e.cle].lower()} ({m})"
             break
+    requis = REQUIS_EMPLACEMENT.get(e.cle)
+    if requis and not any(_contient(titre, m) for m in requis):
+        exclu = exclu or f"Pas une {LIBELLES_EMPLACEMENTS[e.cle].lower()}"
 
     for m in profil.mots_evites:
         if m and _contient(titre, normaliser(m)):

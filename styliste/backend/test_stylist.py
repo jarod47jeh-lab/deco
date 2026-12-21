@@ -158,3 +158,9 @@ def test_piece_hors_emplacement_ecartee():
     e = S.Emplacement("haut", "chemise en jean", "casual", 40, "M")
     assert S.noter(annonce("Robe chemise en jean"), profil(), e, S.Demande())["exclu"].startswith("Pas un haut")
     assert S.noter(annonce("Chemise en jean"), profil(), e, S.Demande())["exclu"] is None
+
+
+def test_robe_doit_etre_une_robe():
+    e = S.Emplacement("robe", "robe pull", "casual", 60, "M")
+    assert S.noter(annonce("Pull mérinos beige"), profil(), e, S.Demande())["exclu"] == "Pas une robe"
+    assert S.noter(annonce("Robe pull côtelée"), profil(), e, S.Demande())["exclu"] is None
