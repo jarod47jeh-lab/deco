@@ -1,4 +1,4 @@
-// Partie complète à 6 téléphones (Playwright). SHOTS=dossier pour les captures. RECYCLE=1 vide le relais en route.
+// Partie complète à 6 téléphones (Playwright). SITE=url pour viser le site en ligne. SHOTS=dossier pour les captures. RECYCLE=1 vide le relais en route.
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import assert from 'node:assert';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url), { chromium, devices } = require('playwright');
@@ -10,7 +10,7 @@ const srv = http.createServer((q, r) => {
   if (!fs.existsSync(f)) { r.statusCode = 404; return r.end(); }
   r.setHeader('content-type', { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css' }[path.extname(f)]); r.end(fs.readFileSync(f));
 }).listen(0);
-const url = `http://localhost:${srv.address().port}/`, nav = await chromium.launch(), erreurs = [];
+const url = process.env.SITE || `http://localhost:${srv.address().port}/`, nav = await chromium.launch(process.env.SITE && process.env.HTTPS_PROXY ? { proxy: { server: process.env.HTTPS_PROXY } } : {}), erreurs = [];
 const shot = (p, n) => process.env.SHOTS && p.screenshot({ path: `${process.env.SHOTS}/${n}.png` });
 const tel = async () => { const c = await nav.newContext({ ...devices['iPhone 13'] , defaultBrowserType: undefined }); await c.route(/google|gstatic/, r => r.abort()); const p = await c.newPage(); p.on('pageerror', e => erreurs.push(e.message)); p.on('dialog', d => d.accept()); return p; };
 const P = await Promise.all(Array.from({ length: 6 }, tel)), noms = ['Ana', 'Bob', 'Cléo', 'Dan', 'Eva', 'Félix'];
@@ -33,7 +33,7 @@ while (tours < 80) {
   await j.click('[data-a=go]'); tours++;
   if (!chronoTeste) { // fin au chrono, avec relais vidé pendant le tour
     chronoTeste = true; await j.click('[data-a=trouve]'); await j.waitForTimeout(400); await j.click('[data-a=passer]');
-    globalThis.__salles.clear(); await j.waitForTimeout(8000);
+    if (!process.env.SITE) globalThis.__salles.clear(); await j.waitForTimeout(8000);
     const autre = P.find(p => p !== j); assert(await autre.locator('text=1 trouvée').count(), 'suivi en direct'); await shot(j, '4-carte'); await shot(autre, '5-spectateur');
     const a = +await j.locator('.chrono').innerText(), b = +await autre.locator('.chrono').innerText(); assert(Math.abs(a - b) <= 1, `chronos ${a}/${b}`);
     await j.waitForSelector('[data-a=valider]', { timeout: 32000 }); await shot(j, '5-bilan');
