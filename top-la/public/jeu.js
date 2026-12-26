@@ -10,7 +10,7 @@ const NOMS = ['Équipe corail', 'Équipe azur', 'Équipe soleil'];
 const MANCHES = [
   ['Décrire', 'Parlez librement, sans dire un mot écrit sur la carte.'],
   ['Un seul mot', 'Un mot par carte, pas un de plus. Une seule réponse de l\'équipe.'],
-  ['Mimer', 'Plus un mot : gestes et bruitages uniquement.']];
+  ['Mimer', 'Plus un mot\u00a0: gestes et bruitages uniquement.']];
 
 let moi = mem.get('moi'); if (!moi) mem.set('moi', moi = alea(10));
 let salle = (new URLSearchParams(location.search).get('s') || '').toUpperCase();
