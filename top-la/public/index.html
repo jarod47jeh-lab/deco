@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1b1a3a">
+<meta name="robots" content="noindex">
+<title>Top là !</title>
+<meta property="og:title" content="Top là ! Rejoins la partie">
+<meta property="og:description" content="Trois manches, les mêmes cartes : décrire, un seul mot, mimer.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23ff6542'/><path d='M9 6h14l-6 10 6 10H9l6-10z' fill='%23fff8ea'/></svg>">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="sable" aria-hidden="true"></div>
+<main id="app"></main>
+<div id="alerte" role="status" hidden>Connexion perdue, nouvel essai en cours</div>
+<dialog id="dlg"><form method="dialog" id="dform">
+  <h2 id="dtitre"></h2><p id="daide"></p>
+  <input id="dval" maxlength="50" autocomplete="off" enterkeyhint="done">
+  <ul id="dliste"></ul>
+  <button class="b" type="submit">Ajouter</button>
+  <button class="b nu" type="button" id="dfermer">Fermer</button>
+</form></dialog>
+<script type="module" src="jeu.js"></script>
+</body>
+</html>
